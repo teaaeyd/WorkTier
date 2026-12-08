@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WorkTier — Supply-Chain & Industry Readiness Platform</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --navy:#0F2942; --navy-2:#16344F; --navy-3:#1E4368;
+  --slate:#64748B; --slate-2:#94A3B8; --slate-3:#CBD5E1;
+  --emerald:#10B981; --emerald-d:#047857;
+  --amber:#F59E0B; --amber-d:#B45309;
+  --coral:#F87171; --coral-d:#B91C1C;
+  --bg:#F8FAFC; --card:#FFFFFF; --border:#E2E8F0; --ink:#0F172A;
+  --shadow:0 1px 2px rgba(15,41,66,.06), 0 4px 16px rgba(15,41,66,.06);
+  --shadow-lg:0 10px 40px rgba(15,41,66,.16);
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{line-height:1.28;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
+.hidden{display:none !important}
+.muted{color:var(--slate);font-size:13px}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:26px 18px;background:radial-gradient(1100px 620px at 18% -8%, #1B3E60 0%, rgba(27,62,96,0) 60%),radial-gradient(900px 520px at 92% 108%, #0EA5A5 0%, rgba(14,165,165,0) 55%),linear-gradient(155deg,#0F2942 0%,#0C2039 55%,#0A1B2E 100%);position:relative;overflow-y:auto}
+.login-screen::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);background-size:46px 46px;mask-image:radial-gradient(circle at 50% 40%, #000 10%, transparent 72%);pointer-events:none}
+.login-card{position:relative;width:min(480px,100%);background:#fff;border-radius:20px;padding:28px 28px 20px;box-shadow:0 30px 90px rgba(3,12,24,.55), 0 0 0 1px rgba(255,255,255,.08);animation:cardIn .5s cubic-bezier(.2,.8,.3,1);max-height:calc(100vh - 52px);overflow-y:auto}
+.login-card::-webkit-scrollbar{width:5px}
+.login-card::-webkit-scrollbar-thumb{background:var(--slate-3);border-radius:99px}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.login-brand .brand-mark{width:42px;height:42px;border-radius:12px;font-size:15px}
+.login-brand .brand-name{font-size:19px;font-weight:800;letter-spacing:-.5px;color:var(--navy)}
+.login-brand .brand-sub{font-size:10.8px;color:var(--slate-2);margin-top:2px}
+.login-title{font-size:17px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.login-desc{font-size:12.4px;color:var(--slate);margin-bottom:16px;line-height:1.55}
+.login-card .field{margin-bottom:11px}
+.login-card .field label{display:block;font-size:11.4px;font-weight:700;color:#475569;margin-bottom:5px}
+.login-card .field input{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:#FBFCFD;outline:none;transition:.15s;font-size:13.2px}
+.login-card .field input:focus{border-color:var(--navy-3);background:#fff;box-shadow:0 0 0 3px rgba(30,67,104,.1)}
+.login-btn{width:100%;padding:11px;border-radius:11px;font-size:13.2px;font-weight:700;background:var(--navy);color:#fff;transition:.18s;margin-top:2px;box-shadow:0 6px 18px rgba(15,41,66,.28)}
+.login-btn:hover{background:var(--navy-3);transform:translateY(-1px)}
+.demo-divider{display:flex;align-items:center;gap:11px;margin:16px 0 10px;font-size:10.4px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--slate-2)}
+.demo-divider::before,.demo-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.demo-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.demo-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 9px;border-radius:10px;border:1px solid var(--border);background:#FBFCFD;transition:.16s;position:relative;overflow:hidden}
+.demo-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;transition:.16s}
+.demo-btn[data-role="sme"]::before{background:var(--emerald)}
+.demo-btn[data-role="accountant"]::before{background:#334E68}
+.demo-btn[data-role="ceo"]::before{background:#0EA5A5}
+.demo-btn[data-role="hod"]::before{background:#8B5CF6}
+.demo-btn[data-role="hr"]::before{background:#EC4899}
+.demo-btn[data-role="techeng"]::before{background:#F59E0B}
+.demo-btn[data-role="admin"]::before{background:var(--navy-3)}
+.demo-btn[data-role="client"]::before{background:#F97316}
+.demo-btn:hover{background:#fff;border-color:var(--slate-3);transform:translateX(1px);box-shadow:var(--shadow)}
+.demo-ico{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;font-size:12px;background:#fff;border:1px solid var(--border)}
+.demo-txt{flex:1;min-width:0}
+.demo-txt b{display:block;font-size:11.2px;font-weight:750;color:var(--navy);line-height:1.25}
+.demo-txt span{display:block;font-size:9.2px;color:var(--slate-2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.login-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:10.5px;color:var(--slate-2);line-height:1.6;text-align:center}
+.login-foot b{color:var(--slate);font-weight:700}
+
+/* ============================================================
+   HEADER STACK (sticky topbar + module bar)
+   ============================================================ */
+.header-stack{position:sticky;top:0;z-index:60}
+.topbar{background:linear-gradient(100deg,#0F2942 0%,#16344F 55%,#1B3E60 100%);color:#fff;display:flex;align-items:center;gap:18px;padding:0 22px;height:66px;box-shadow:0 2px 18px rgba(15,41,66,.28)}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:36px;border-radius:10px;flex:none;background:linear-gradient(140deg,var(--emerald),#0EA5A5);display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:-.5px;box-shadow:0 4px 14px rgba(16,185,129,.4)}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.4px}
+.brand-sub{font-size:10.5px;color:#94AFC8;letter-spacing:.2px;margin-top:1px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:11px}
+.user-chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:6px 13px 6px 7px;border-radius:12px}
+.uc-avatar{width:33px;height:33px;border-radius:9px;flex:none;display:grid;place-items:center;font-weight:800;font-size:11.5px;color:#fff;letter-spacing:.02em;background:linear-gradient(140deg,#0EA5A5,#10B981);box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.uc-avatar.admin{background:linear-gradient(140deg,#334E68,#1E4368)}
+.uc-avatar.client{background:linear-gradient(140deg,#F59E0B,#D97706)}
+.uc-avatar.fin{background:linear-gradient(140deg,#1E4368,#334E68)}
+.uc-avatar.ceo{background:linear-gradient(140deg,#0EA5A5,#0F2942);font-size:10px}
+.uc-avatar.hod{background:linear-gradient(140deg,#8B5CF6,#6D28D9);font-size:10px}
+.uc-avatar.hr{background:linear-gradient(140deg,#EC4899,#BE185D);font-size:10px}
+.uc-avatar.tech{background:linear-gradient(140deg,#F59E0B,#B45309);font-size:10px}
+.uc-name{font-size:12.4px;font-weight:750;color:#fff;line-height:1.25;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uc-role{font-size:10.4px;color:#9DBBD4;display:flex;align-items:center;gap:7px;margin-top:2px;white-space:nowrap}
+.mini-tier{font-size:9.3px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.04em}
+.mini-tier.t3{background:rgba(16,185,129,.2);color:#6EE7B7;border:1px solid rgba(16,185,129,.42)}
+.mini-tier.navy{background:rgba(148,163,184,.18);color:#CBD5E1;border:1px solid rgba(148,163,184,.3)}
+.mini-tier.wip{background:rgba(245,158,11,.2);color:#FCD34D;border:1px solid rgba(245,158,11,.42)}
+.btn.signout{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 15px;border-radius:10px;font-size:12px;font-weight:650;transition:.16s;white-space:nowrap}
+.btn.signout:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+
+/* ============================================================
+   NOTIFICATION BELL
+   ============================================================ */
+.notif-wrap{position:relative}
+.notif-btn{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;font-size:15px;position:relative;transition:.15s}
+.notif-btn:hover{background:rgba(255,255,255,.2)}
+.nb-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--coral);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;border:1.5px solid var(--navy)}
+.nb-count.hidden{display:none}
+.notif-panel{position:absolute;top:calc(100% + 10px);right:0;width:350px;max-width:90vw;background:#fff;border-radius:13px;box-shadow:var(--shadow-lg);border:1px solid var(--border);opacity:0;pointer-events:none;transform:translateY(-6px);transition:.18s;z-index:70;max-height:460px;overflow:hidden;display:flex;flex-direction:column}
+.notif-panel.open{opacity:1;pointer-events:auto;transform:none}
+.np-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:800;color:var(--navy)}
+.np-mark{font-size:10.5px;font-weight:700;color:var(--emerald-d);padding:3px 8px;border-radius:6px;background:rgba(16,185,129,.1)}
+.np-mark:hover{background:rgba(16,185,129,.18)}
+.np-list{overflow-y:auto;padding:6px}
+.np-item{padding:10px 11px;border-radius:9px;display:flex;gap:10px;align-items:flex-start;transition:.13s;cursor:pointer}
+.np-item:hover{background:#F8FAFC}
+.np-item.unread{background:rgba(16,185,129,.04)}
+.np-item.unread:hover{background:rgba(16,185,129,.08)}
+.np-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:13px;flex:none;background:rgba(16,185,129,.12)}
+.np-body{flex:1;min-width:0}
+.np-title{font-size:12px;font-weight:750;color:var(--navy);margin-bottom:2px;line-height:1.3}
+.np-text{font-size:11px;color:#64748B;line-height:1.4}
+.np-date{font-size:10px;color:var(--slate-2);margin-top:3px;font-weight:600}
+.np-empty{padding:30px 20px;text-align:center;font-size:12px;color:var(--slate-2)}
+
+/* ============================================================
+   MODULE BAR (tabs)
+   ============================================================ */
+.module-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 22px;display:flex;gap:2px;overflow-x:auto;box-shadow:0 2px 8px rgba(15,41,66,.04);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.module-bar::-webkit-scrollbar{height:3px}
+.module-bar::-webkit-scrollbar-thumb{background:var(--slate-3);border-radius:99px}
+.module-tab{padding:13px 14px;font-size:12.8px;font-weight:650;color:var(--slate);border-bottom:2.5px solid transparent;white-space:nowrap;transition:.15s;display:flex;align-items:center;gap:6px}
+.module-tab:hover{color:var(--navy);background:#FBFCFD}
+.module-tab.active{color:var(--navy);border-bottom-color:var(--emerald);font-weight:750}
+.module-tab .mt-badge{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:5px;background:rgba(245,158,11,.14);color:var(--amber-d)}
+.module-tab .mt-count{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--coral);color:#fff}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.page{max-width:1440px;margin:0 auto;padding:22px 22px 70px}
+.view{animation:fadeIn .28s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:16px;flex-wrap:wrap}
+.page-head.compact{margin-bottom:14px}
+.eyebrow{font-size:11.3px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--slate-2);margin-bottom:5px}
+.page-head h1{font-size:21px;font-weight:800;color:var(--navy)}
+.chip-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.head-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:20px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h2{font-size:15.5px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card-head h2 .ico{font-size:15px;opacity:.75}
+.mini-card{background:#FBFCFD;border:1px solid var(--border);border-radius:12px;padding:15px 16px;margin-bottom:16px}
+.two-col{display:grid;grid-template-columns:minmax(340px,1fr) minmax(420px,1.35fr);gap:20px;align-items:start}
+
+/* ============================================================
+   BADGES / BUTTONS
+   ============================================================ */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11.8px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.badge.tier3{background:rgba(16,185,129,.12);color:var(--emerald-d);border-color:rgba(16,185,129,.32)}
+.badge.jsez{background:rgba(15,41,66,.07);color:var(--navy);border-color:rgba(15,41,66,.16)}
+.badge.ghost{background:#F1F5F9;color:var(--slate);border-color:var(--border)}
+.badge.ok{background:rgba(16,185,129,.12);color:var(--emerald-d);border-color:rgba(16,185,129,.3)}
+.badge.warn{background:rgba(245,158,11,.14);color:var(--amber-d);border-color:rgba(245,158,11,.3)}
+.badge.bad{background:rgba(248,113,113,.14);color:var(--coral-d);border-color:rgba(248,113,113,.32)}
+.badge.purple{background:rgba(139,92,246,.12);color:#6D28D9;border-color:rgba(139,92,246,.3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:650;transition:.16s;border:1px solid transparent;white-space:nowrap}
+.btn.primary{background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(15,41,66,.22)}
+.btn.primary:hover{background:var(--navy-3);transform:translateY(-1px)}
+.btn.emerald{background:var(--emerald);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,.3)}
+.btn.emerald:hover{background:var(--emerald-d);transform:translateY(-1px)}
+.btn.ghost{background:#fff;border-color:var(--border);color:var(--slate)}
+.btn.ghost:hover{border-color:var(--slate-3);color:var(--navy);background:#F8FAFC}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.btn.full{width:100%}
+
+/* ============================================================
+   CONTEXT BAR
+   ============================================================ */
+.acting-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:12px;padding:11px 15px;margin-bottom:18px;box-shadow:var(--shadow)}
+.acting-bar .ab-label{font-size:10.6px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-2)}
+.acting-select{padding:7px 12px;border-radius:9px;border:1px solid var(--border);background:#FBFCFD;font-weight:700;color:var(--navy);cursor:pointer;font-size:12.6px;outline:none}
+.acting-select:focus{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(30,67,104,.1)}
+.acting-fixed{font-size:13px;font-weight:750;color:var(--navy)}
+.acting-fixed small{font-weight:600;color:var(--slate);font-size:11.4px;margin-left:6px}
+.perm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.perm-chip{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:7px;background:#F1F5F9;color:var(--slate);border:1px solid var(--border)}
+.perm-chip.good{background:rgba(16,185,129,.1);color:var(--emerald-d);border-color:rgba(16,185,129,.28)}
+.perm-chip.limit{background:rgba(245,158,11,.1);color:var(--amber-d);border-color:rgba(245,158,11,.28)}
+.perm-chip.purple{background:rgba(139,92,246,.1);color:#6D28D9;border-color:rgba(139,92,246,.28)}
+.perm-chip.pink{background:rgba(236,72,153,.1);color:#BE185D;border-color:rgba(236,72,153,.28)}
+
+/* ============================================================
+   WORKFLOW STEPS
+   ============================================================ */
+.workflow-steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.ws{font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:8px;background:#F1F5F9;color:var(--slate-2);border:1px solid var(--border);display:inline-flex;align-items:center;gap:5px}
+.ws.done{background:rgba(16,185,129,.1);color:var(--emerald-d);border-color:rgba(16,185,129,.3)}
+.ws.active{background:rgba(245,158,11,.12);color:var(--amber-d);border-color:rgba(245,158,11,.35)}
+
+/* ============================================================
+   READINESS
+   ============================================================ */
+.readiness-body{display:grid;grid-template-columns:170px 1fr 310px;gap:26px;align-items:start}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ring{position:relative;width:140px;height:140px}
+.ring svg{transform:rotate(-90deg)}
+.ring-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-val b{font-size:31px;font-weight:800;color:var(--navy);letter-spacing:-1px;line-height:1}
+.ring-val span{font-size:10.5px;font-weight:700;color:var(--slate-2);letter-spacing:.07em;text-transform:uppercase;margin-top:3px}
+.ring-cap{font-size:11.5px;color:var(--slate);text-align:center}
+.score-list{display:flex;flex-direction:column;gap:16px;padding-top:4px}
+.score-item .score-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.score-item .score-top span{font-size:12.8px;font-weight:600;color:#334155}
+.score-item .score-top b{font-size:13.8px;font-weight:800;color:var(--navy)}
+.bar{height:8px;border-radius:99px;background:#EEF2F6;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.score-note{font-size:11.2px;color:var(--slate-2);margin-top:5px}
+.gap-panel{background:#FBFCFD;border:1px solid var(--border);border-radius:12px;padding:14px 15px}
+.gap-panel h4{font-size:12px;font-weight:800;color:var(--navy);letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.gap-panel .sub{font-size:11.8px;color:var(--slate);margin-bottom:11px}
+.gap-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px dashed #E8EEF5;font-size:12.2px;color:#334155}
+.gap-item:first-of-type{border-top:none}
+.gap-item .gi-ico{width:17px;height:17px;border-radius:5px;flex:none;display:grid;place-items:center;font-size:10px;font-weight:800;margin-top:1px}
+.gi-ico.todo{background:rgba(248,113,113,.16);color:var(--coral-d)}
+.gi-ico.done{background:rgba(16,185,129,.16);color:var(--emerald-d)}
+.gi-ico.opt{background:rgba(245,158,11,.16);color:var(--amber-d)}
+.gap-item b{display:block;font-weight:650;font-size:12.2px;color:var(--navy)}
+
+/* ============================================================
+   GANTT
+   ============================================================ */
+.gantt-scroll{overflow-x:auto;padding-bottom:4px}
+.gantt{min-width:900px}
+.gantt-head{display:flex;align-items:center;margin-bottom:10px}
+.g-label-head{width:250px;flex:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-2)}
+.g-months{flex:1;display:grid;grid-template-columns:repeat(12,1fr)}
+.g-month{font-size:10.5px;font-weight:700;color:var(--slate-2);text-align:center;letter-spacing:.03em}
+.gantt-row{display:flex;align-items:center;padding:7px 0;border-top:1px solid #F1F5F9}
+.gantt-row:first-of-type{border-top:none}
+.gantt-label{width:250px;flex:none;padding-right:14px}
+.g-name{font-size:12.6px;font-weight:650;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-meta{font-size:11px;color:var(--slate-2);margin-top:2px}
+.gantt-track{flex:1;position:relative;height:34px;background:#FAFBFD;border-radius:8px;overflow:hidden}
+.gline{position:absolute;top:0;bottom:0;width:1px;background:#EDF1F6}
+.gline.odd{background:#F3F6FA}
+.gbar{position:absolute;top:7px;height:20px;border-radius:6px;cursor:pointer;transition:.18s;overflow:hidden;min-width:16px}
+.gbar:hover{transform:translateY(-1px);box-shadow:0 3px 12px rgba(15,41,66,.22);z-index:3}
+.gbar.sel{outline:2px solid var(--navy);outline-offset:2px}
+.gbar-fill{position:absolute;inset:0;width:0;border-radius:6px 4px 4px 6px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.gbar-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none}
+.gbar.st-active{background:rgba(16,185,129,.2)}
+.gbar.st-active .gbar-fill{background:linear-gradient(90deg,#0EA5A5,var(--emerald))}
+.gbar.st-done{background:rgba(15,41,66,.16)}
+.gbar.st-done .gbar-fill{background:linear-gradient(90deg,var(--navy),var(--navy-3))}
+.gbar.st-plan{background:rgba(245,158,11,.16);border:1px dashed rgba(245,158,11,.55)}
+.gbar.st-plan .gbar-fill{background:rgba(245,158,11,.55)}
+.gbar.locked{opacity:.55;cursor:not-allowed}
+.gms{position:absolute;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55;box-shadow:0 0 0 1px rgba(15,41,66,.15);pointer-events:none}
+.gms.done{opacity:1;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+.gantt-legend{display:flex;gap:16px;margin-top:14px;padding-top:13px;border-top:1px solid #F1F5F9;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate)}
+.leg i{width:11px;height:11px;border-radius:3px;display:block}
+.proj-detail{margin-top:16px;background:linear-gradient(180deg,#F8FAFC,#FBFCFD);border:1px solid var(--border);border-radius:12px;padding:15px 16px}
+.proj-detail-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.proj-detail-head h3{font-size:14.5px;color:var(--navy);font-weight:750}
+.proj-detail-head .pd-meta{font-size:11.8px;color:var(--slate);margin-top:3px}
+.ms-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+.ms{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 11px;font-size:12.2px;color:#334155}
+.ms .dot{width:15px;height:15px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff}
+.ms .dot.done{background:var(--emerald)}
+.ms .dot.todo{background:#E2E8F0;color:#94A3B8}
+.calc-note{margin-top:12px;font-size:11.6px;color:var(--slate);background:rgba(30,67,104,.05);border:1px dashed rgba(30,67,104,.22);border-radius:9px;padding:9px 12px;line-height:1.55}
+
+/* ============================================================
+   RESTRICTED
+   ============================================================ */
+.restricted{display:flex;gap:13px;align-items:flex-start;background:rgba(248,113,113,.06);border:1px dashed rgba(248,113,113,.45);border-radius:12px;padding:15px 16px}
+.restricted .r-ico{width:34px;height:34px;border-radius:10px;background:rgba(248,113,113,.14);display:grid;place-items:center;font-size:16px;flex:none}
+.restricted b{display:block;font-size:13px;color:var(--coral-d);margin-bottom:3px}
+.restricted p{font-size:12.2px;color:#64748B;line-height:1.5}
+
+/* ============================================================
+   FIELDS / FORMS
+   ============================================================ */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.8px;font-weight:700;color:#475569;margin-bottom:5px}
+.field input[type=text],.field input[type=date],.field input[type=number],.field input[type=file],.field select,.field textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;transition:.15s;outline:none}
+.field textarea{resize:vertical;min-height:74px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(30,67,104,.1)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.check-list{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.check{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;cursor:pointer;transition:.15s;background:#fff;font-size:12.5px;color:#334155}
+.check:hover{border-color:var(--slate-3);background:#FBFCFD}
+.check input{accent-color:var(--emerald);width:15px;height:15px;cursor:pointer;flex:none}
+.check.checked{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.05)}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-tile{width:66px;height:66px;border-radius:9px;position:relative;overflow:hidden;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);letter-spacing:.02em}
+.photo-tile span{position:relative;z-index:2}
+.photo-add{width:66px;height:66px;border-radius:9px;border:1.5px dashed var(--slate-3);display:grid;place-items:center;color:var(--slate-2);font-size:20px;transition:.15s;background:#FBFCFD}
+.photo-add:hover{border-color:var(--emerald);color:var(--emerald);background:rgba(16,185,129,.05)}
+
+/* ============================================================
+   DOC UPLOAD
+   ============================================================ */
+.upload-box{border:1.5px dashed var(--slate-3);border-radius:10px;padding:16px;text-align:center;background:#FBFCFD;cursor:pointer;transition:.15s;display:block}
+.upload-box:hover{border-color:var(--emerald);background:rgba(16,185,129,.04)}
+.upload-box .u-ico{font-size:22px;margin-bottom:5px;opacity:.6}
+.upload-box b{display:block;font-size:12.5px;color:var(--navy)}
+.upload-box span{font-size:10.8px;color:var(--slate-2)}
+.doc-item{display:flex;align-items:center;gap:9px;padding:8px 11px;background:#F8FAFC;border:1px solid var(--border);border-radius:8px;font-size:12px;margin-bottom:6px}
+.doc-item span:first-child{font-size:13px}
+.doc-item span:nth-child(2){flex:1;font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-item .muted{font-size:10.8px}
+
+/* ============================================================
+   STAFF PICKER
+   ============================================================ */
+.staff-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.staff-pick{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:12.2px;transition:.15s;background:#fff}
+.staff-pick:hover{border-color:var(--slate-3);background:#FBFCFD}
+.staff-pick.checked{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.05)}
+.staff-pick input{accent-color:var(--emerald);width:15px;height:15px;flex:none}
+.staff-pick b{font-weight:650;color:var(--navy);font-size:12px;display:block;line-height:1.25}
+.staff-pick small{font-size:10.4px;color:var(--slate-2);display:block;margin-top:1px}
+
+/* ============================================================
+   FEED
+   ============================================================ */
+.feed{display:flex;flex-direction:column;gap:12px;max-height:660px;overflow-y:auto;padding-right:4px}
+.feed::-webkit-scrollbar{width:6px}
+.feed::-webkit-scrollbar-thumb{background:var(--slate-3);border-radius:99px}
+.report{border:1px solid var(--border);border-radius:12px;padding:14px 15px;background:#fff;transition:.18s;animation:slideIn .35s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.report:hover{box-shadow:var(--shadow)}
+.report.new{border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.045),#fff)}
+.report-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:9px}
+.report-head h4{font-size:13px;font-weight:750;color:var(--navy)}
+.report-sub{font-size:11.2px;color:var(--slate-2);margin-top:3px;display:flex;gap:9px;flex-wrap:wrap}
+.report-notes{font-size:12.5px;color:#334155;line-height:1.55;margin-bottom:10px}
+.report-checks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rcheck{font-size:11px;font-weight:650;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px}
+.rcheck.ok{background:rgba(16,185,129,.1);color:var(--emerald-d)}
+.rcheck.no{background:rgba(248,113,113,.1);color:var(--coral-d)}
+.report-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed #E8EEF5;padding-top:9px;flex-wrap:wrap}
+.report-foot .rID{font-size:10.5px;font-weight:700;color:var(--slate-2);letter-spacing:.04em}
+.report-foot .sync{font-size:11px;color:var(--emerald-d);font-weight:650}
+.report-photos{display:flex;gap:6px;margin-bottom:10px}
+.report-photos .pt{width:44px;height:44px;border-radius:7px}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table.data{width:100%;border-collapse:collapse;font-size:12.6px}
+table.data th{text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--slate-2);padding:0 12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.data td{padding:11px 12px;border-bottom:1px solid #F1F5F9;color:#334155;vertical-align:middle}
+table.data tr:last-child td{border-bottom:none}
+table.data tbody tr:hover{background:#FBFCFD}
+.cell-name{font-weight:650;color:var(--navy);font-size:12.8px}
+.cell-role{font-size:11px;color:var(--slate-2);margin-top:2px}
+.site-chip{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10.4px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.sc0{background:rgba(16,185,129,.13);color:var(--emerald-d)}
+.sc1{background:rgba(15,41,66,.09);color:var(--navy)}
+.sc2{background:rgba(245,158,11,.16);color:var(--amber-d)}
+.sc3{background:rgba(99,102,241,.13);color:#4338CA}
+.sc-off{background:#F1F5F9;color:var(--slate-2)}
+
+/* ============================================================
+   FLOW
+   ============================================================ */
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flow-step{font-size:10.8px;font-weight:700;padding:4px 9px;border-radius:7px;border:1px solid;white-space:nowrap}
+.flow-step.done{background:rgba(16,185,129,.1);color:var(--emerald-d);border-color:rgba(16,185,129,.3)}
+.flow-step.pend{background:rgba(245,158,11,.1);color:var(--amber-d);border-color:rgba(245,158,11,.32);border-style:dashed}
+.flow-step.rej{background:rgba(248,113,113,.1);color:var(--coral-d);border-color:rgba(248,113,113,.35)}
+.flow-step.wait{background:#F1F5F9;color:var(--slate-2);border-color:var(--border);border-style:dashed}
+.flow-arrow{color:var(--slate-3);font-size:11px}
+.flow-step small{font-weight:800;opacity:.85;margin-right:4px}
+
+/* ============================================================
+   CLAIM / REQUEST CARDS
+   ============================================================ */
+.claim-card{border:1px solid var(--border);border-radius:12px;padding:14px 15px;background:#fff;margin-bottom:11px;transition:.16s}
+.claim-card:hover{box-shadow:var(--shadow)}
+.cc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.cc-amt{font-size:16px;font-weight:800;color:var(--navy);letter-spacing:-.3px}
+.cc-meta{font-size:11.2px;color:var(--slate-2);margin-top:2px}
+.cc-desc{font-size:12.4px;color:#475569;margin-bottom:10px;line-height:1.55}
+.cc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed #E8EEF5;padding-top:10px;margin-top:10px}
+.cc-file{font-size:11.2px;color:var(--slate);display:flex;gap:6px;align-items:center}
+.cc-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+/* ============================================================
+   FINANCE
+   ============================================================ */
+.fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.donut-card{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donut{position:relative;width:168px;height:168px;flex:none}
+.donut svg{transform:rotate(-90deg)}
+.donut-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-mid b{font-size:16px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+.donut-mid span{font-size:9.4px;text-transform:uppercase;letter-spacing:.08em;color:var(--slate-2);font-weight:750;margin-top:2px}
+.donut-legend{flex:1;min-width:180px;display:flex;flex-direction:column;gap:5px}
+.dl-row{display:flex;align-items:center;gap:9px;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:7px;transition:.15s}
+.dl-row:hover{background:#F8FAFC}
+.dl-row .dl-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.dl-row .dl-name{flex:1;color:#475569;font-weight:600}
+.dl-row .dl-val{font-weight:800;color:var(--navy);font-size:11.5px;white-space:nowrap}
+.dl-row .dl-pct{font-size:10.5px;color:var(--slate-2);font-weight:700;width:38px;text-align:right}
+.ledger-amt.in{color:var(--emerald-d);font-weight:800}
+.ledger-amt.out{color:var(--coral-d);font-weight:800}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--navy)}
+.kpi.em::after{background:var(--emerald)}
+.kpi.am::after{background:var(--amber)}
+.kpi.co::after{background:var(--coral)}
+.kpi .k-label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--slate-2)}
+.kpi .k-val{font-size:27px;font-weight:800;color:var(--navy);letter-spacing:-1px;margin:5px 0 2px;line-height:1}
+.kpi .k-sub{font-size:11.5px;color:var(--slate);line-height:1.45}
+.kpi .k-sub b{color:var(--emerald-d);font-weight:750}
+
+/* ============================================================
+   CALENDAR
+   ============================================================ */
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.cal-head div{font-size:10.4px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--slate-2);text-align:center;padding:4px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{min-height:74px;border:1px solid var(--border);border-radius:9px;padding:6px;background:#fff;transition:.15s;overflow:hidden}
+.cal-day:hover{border-color:var(--slate-3);background:#FBFCFD}
+.cal-day.other{background:#FBFCFD;opacity:.5}
+.cal-day.today{border-color:var(--emerald);background:rgba(16,185,129,.04);box-shadow:0 0 0 2px rgba(16,185,129,.12)}
+.cal-num{font-size:11px;font-weight:800;color:var(--slate);margin-bottom:4px}
+.cal-day.today .cal-num{color:var(--emerald-d)}
+.cal-chip{display:block;font-size:9.4px;font-weight:750;padding:2px 5px;border-radius:5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip.annual{background:rgba(16,185,129,.14);color:var(--emerald-d)}
+.cal-chip.medical{background:rgba(248,113,113,.14);color:var(--coral-d)}
+.cal-chip.emergency{background:rgba(245,158,11,.16);color:var(--amber-d)}
+.cal-chip.pending{border:1px dashed currentColor;background:transparent;opacity:.75}
+.cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.2px;color:var(--slate);align-items:center}
+
+/* ============================================================
+   FACE SCAN
+   ============================================================ */
+.scan-stage{text-align:center;padding:6px 0 2px}
+.face-ring{width:132px;height:132px;border-radius:50%;margin:0 auto 14px;position:relative;background:linear-gradient(160deg,#E6EEF6,#F4F8FC);border:2px solid rgba(30,67,104,.16);display:grid;place-items:center;overflow:hidden}
+.face-ring::after{content:'';position:absolute;left:0;right:0;height:34px;background:linear-gradient(180deg,rgba(16,185,129,0),rgba(16,185,129,.38));animation:scanline 1.3s ease-in-out infinite}
+@keyframes scanline{0%{top:-34px}100%{top:132px}}
+.face-emoji{font-size:56px;position:relative;z-index:2}
+.face-ring.ok::after{display:none}
+.face-ring.ok{border-color:var(--emerald);background:rgba(16,185,129,.08)}
+.scan-status{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.scan-sub{font-size:11.8px;color:var(--slate)}
+.scan-bar{height:6px;border-radius:99px;background:#EEF2F6;overflow:hidden;margin:14px auto 0;max-width:280px}
+.scan-bar i{display:block;height:100%;background:linear-gradient(90deg,#0EA5A5,var(--emerald));border-radius:99px;transition:width .5s ease}
+.geo-box{background:#FBFCFD;border:1px solid var(--border);border-radius:11px;padding:13px 14px;margin-top:14px;text-align:left}
+.geo-row{display:flex;justify-content:space-between;gap:12px;font-size:12.2px;padding:4px 0}
+.geo-row span{color:var(--slate)}
+.geo-row b{color:var(--navy);font-weight:700;text-align:right}
+
+/* ============================================================
+   TECH ACCESS MODULE
+   ============================================================ */
+.tech-module{border:1.5px solid rgba(245,158,11,.4);background:linear-gradient(180deg,rgba(245,158,11,.03),#fff)}
+.wip-ribbon{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:7px;font-size:10.4px;font-weight:800;letter-spacing:.06em;background:rgba(245,158,11,.14);color:var(--amber-d);border:1px solid rgba(245,158,11,.4)}
+.wip-notice{display:flex;gap:13px;align-items:flex-start;background:rgba(245,158,11,.07);border:1px dashed rgba(245,158,11,.45);border-radius:11px;padding:13px 15px}
+.wip-notice .wip-ico{font-size:20px;flex:none}
+.wip-notice b{display:block;font-size:13px;color:var(--amber-d);margin-bottom:3px}
+.wip-notice p{font-size:12.2px;color:#64748B;line-height:1.5}
+.perm-matrix td,.perm-matrix th{font-size:11.8px;text-align:center}
+.perm-matrix td:first-child,.perm-matrix th:first-child{text-align:left}
+.perm-yes{color:var(--emerald-d);font-weight:800}
+.perm-no{color:var(--slate-3);font-weight:700}
+.perm-part{color:var(--amber-d);font-weight:800}
+.access-toggle{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:#F1F5F9;color:var(--slate-2);border:1px dashed var(--border);cursor:not-allowed}
+.dev-note{display:flex;gap:9px;padding:9px 0;border-top:1px dashed #E8EEF5;font-size:12.2px;color:#475569;line-height:1.5}
+.dev-note:first-child{border-top:none;padding-top:0}
+.dev-note .dn-ico{font-size:13px;flex:none;margin-top:1px}
+.support-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed #E8EEF5;font-size:12.2px;align-items:flex-start}
+.support-item:first-child{border-top:none;padding-top:0}
+.support-item b{display:block;color:var(--navy);font-weight:700;font-size:12.2px}
+.support-item span{font-size:10.8px;color:var(--slate-2);display:block;margin-top:2px}
+
+/* ============================================================
+   ADMIN / CLIENT
+   ============================================================ */
+.tier-dist{display:flex;gap:10px;margin-top:12px}
+.tier-pill{flex:1;border-radius:9px;padding:9px 11px;border:1px solid}
+.tier-pill .tp-n{font-size:19px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.tier-pill .tp-l{font-size:10.3px;font-weight:700;margin-top:3px;letter-spacing:.02em}
+.tier-pill.t3{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.25)}
+.tier-pill.t3 .tp-n,.tier-pill.t3 .tp-l{color:var(--emerald-d)}
+.tier-pill.t2{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.28)}
+.tier-pill.t2 .tp-n,.tier-pill.t2 .tp-l{color:var(--amber-d)}
+.tier-pill.t1{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.28)}
+.tier-pill.t1 .tp-n,.tier-pill.t1 .tp-l{color:var(--coral-d)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search-wrap{position:relative;flex:1;min-width:220px}
+.search-wrap input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border);border-radius:10px;background:#fff;outline:none;transition:.15s}
+.search-wrap input:focus{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(30,67,104,.1)}
+.search-wrap .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--slate-2);font-size:13px}
+select.pill{padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:#fff;outline:none;cursor:pointer;font-weight:600;color:#475569;transition:.15s}
+select.pill:focus{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(30,67,104,.1)}
+table.dir td{cursor:pointer}
+table.dir tbody tr{transition:.13s}
+.mini-bar{width:74px;height:6px;border-radius:99px;background:#EEF2F6;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.mini-bar i{display:block;height:100%;border-radius:99px}
+.filter-bar{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:18px}
+.filter-bar .fb-title{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-2);margin-bottom:12px}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:11px;align-items:end}
+.filter-grid .field{margin-bottom:0}
+.filter-count{font-size:12.2px;color:var(--slate);font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-count b{color:var(--navy);font-weight:800}
+.sme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:16px}
+.sme-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:17px 18px;display:flex;flex-direction:column;transition:.2s;position:relative;overflow:hidden}
+.sme-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3.5px}
+.sme-card[data-tier="3"]::before{background:var(--emerald)}
+.sme-card[data-tier="2"]::before{background:var(--amber)}
+.sme-card[data-tier="1"]::before{background:var(--coral)}
+.sme-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,41,66,.12)}
+.sc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.sc-name{font-size:14.2px;font-weight:750;color:var(--navy);line-height:1.3}
+.sc-ind{font-size:11.5px;color:var(--slate);margin-top:4px}
+.sc-sum{font-size:12.4px;color:#475569;line-height:1.55;margin-bottom:12px;flex:1}
+.sc-scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sc-score .scs-l{font-size:10.3px;color:var(--slate-2);font-weight:650;margin-bottom:3px}
+.sc-score .bar{height:5px}
+.sc-proj{border-top:1px dashed #EDF1F6;padding-top:11px;margin-bottom:13px}
+.sc-proj-title{font-size:10.3px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-2);margin-bottom:7px}
+.proj-line{display:flex;align-items:center;gap:7px;font-size:11.8px;color:#475569;padding:3px 0}
+.proj-line i{width:5px;height:5px;border-radius:50%;flex:none}
+.proj-line i.live{background:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+.proj-line i.done{background:var(--slate-3)}
+.sc-foot{display:flex;gap:8px;align-items:center}
+.sc-foot .btn{flex:1}
+.sc-foot .btn.done-state{background:rgba(16,185,129,.12);color:var(--emerald-d);border:1px solid rgba(16,185,129,.35)}
+.empty-state{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--slate);background:#fff;border:1px dashed var(--border);border-radius:var(--radius)}
+.empty-state .es-ico{font-size:32px;margin-bottom:10px;opacity:.35}
+
+/* ============================================================
+   DRAWER / MODAL / TOAST
+   ============================================================ */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,41,66,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.25s;z-index:90}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,94vw);background:#fff;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:100;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{padding:20px 22px;border-bottom:1px solid var(--border);background:linear-gradient(100deg,#0F2942,#1B3E60);color:#fff}
+.drawer-head .dh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.drawer-head h3{font-size:15.5px;font-weight:800;line-height:1.3}
+.drawer-head .dh-sub{font-size:11.8px;color:#9DBBD4;margin-top:5px}
+.drawer-close{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:14px;flex:none;transition:.15s}
+.drawer-close:hover{background:rgba(255,255,255,.22)}
+.drawer-body{padding:20px 22px;overflow-y:auto;flex:1}
+.drawer-body::-webkit-scrollbar{width:6px}
+.drawer-body::-webkit-scrollbar-thumb{background:var(--slate-3);border-radius:99px}
+.dsec{margin-bottom:22px}
+.dsec h4{font-size:10.8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-2);margin-bottom:11px}
+.drow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed #EDF1F6;font-size:12.6px}
+.drow:last-child{border-bottom:none}
+.drow span{color:var(--slate)}
+.drow b{color:var(--navy);font-weight:650;text-align:right}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,41,66,.5);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:120;opacity:0;pointer-events:none;transition:.22s;padding:20px}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{background:#fff;border-radius:16px;width:min(620px,100%);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:scale(.97);transition:.22s}
+.modal-backdrop.open .modal{transform:scale(1)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:15.5px;font-weight:800;color:var(--navy)}
+.modal-body{padding:20px 22px;overflow-y:auto}
+.tier-criteria{display:flex;flex-direction:column;gap:12px}
+.tc{border-radius:12px;padding:14px 16px;border:1px solid}
+.tc.t3{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.28)}
+.tc.t2{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.3)}
+.tc.t1{background:rgba(248,113,113,.07);border-color:rgba(248,113,113,.3)}
+.tc h4{font-size:13px;font-weight:800;margin-bottom:4px}
+.tc.t3 h4{color:var(--emerald-d)}.tc.t2 h4{color:var(--amber-d)}.tc.t1 h4{color:var(--coral-d)}
+.tc p{font-size:12.4px;color:#475569;line-height:1.55}
+.tc .range{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,90px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:11px;font-size:13.2px;font-weight:600;box-shadow:var(--shadow-lg);z-index:200;transition:transform .32s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;display:flex;align-items:center;gap:9px;max-width:90vw}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast .t-ico{color:var(--emerald);font-size:15px}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1180px){
+  .readiness-body{grid-template-columns:150px 1fr;gap:20px}
+  .gap-panel{grid-column:1/-1}
+  .fin-grid{grid-template-columns:1fr}
+}
+@media (max-width:980px){
+  .two-col{grid-template-columns:1fr}
+  .topbar{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}
+  .topbar-right{width:100%;justify-content:space-between}
+  .uc-name{max-width:150px}
+}
+@media (max-width:700px){
+  .readiness-body{grid-template-columns:1fr}
+  .ring-wrap{flex-direction:row;gap:16px;justify-content:flex-start}
+  .page{padding:16px 13px 60px}
+  .sme-grid{grid-template-columns:1fr}
+  .login-card{padding:22px 18px 16px}
+  .demo-btns{grid-template-columns:1fr}
+  .uc-name{display:none}
+  .uc-role{font-size:10px}
+  .cal-day{min-height:58px;padding:4px}
+  .notif-panel{width:300px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN
+     ============================================================ -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">WT</div>
+      <div>
+        <div class="brand-name">WorkTier</div>
+        <div class="brand-sub">Supply-Chain &amp; Industry Readiness</div>
+      </div>
+    </div>
+
+    <div class="login-title">Sign in to your workspace</div>
+    <div class="login-desc">Access your role-specific portal. Use the quick demo buttons to explore each view instantly.</div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+      <div class="field">
+        <label for="loginEmail">Work Email</label>
+        <input type="email" id="loginEmail" placeholder="you@company.com" required />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter any password (demo)" required />
+      </div>
+      <button type="submit" class="login-btn">🔐 Sign In to WorkTier</button>
+    </form>
+
+    <div class="demo-divider">Quick Demo Login</div>
+
+    <div class="demo-btns">
+      <button class="demo-btn" data-role="sme" onclick="quickLogin('sme')">
+        <div class="demo-ico">🏢</div>
+        <div class="demo-txt"><b>SME / Staff</b><span>sme@saujana-eng.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="accountant" onclick="quickLogin('accountant')">
+        <div class="demo-ico">🧾</div>
+        <div class="demo-txt"><b>Accountant</b><span>accountant@worktier.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="ceo" onclick="quickLogin('ceo')">
+        <div class="demo-ico">👔</div>
+        <div class="demo-txt"><b>CEO</b><span>ceo@worktier.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="hod" onclick="quickLogin('hod')">
+        <div class="demo-ico">🧑‍💼</div>
+        <div class="demo-txt"><b>HOD</b><span>hod@worktier.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="hr" onclick="quickLogin('hr')">
+        <div class="demo-ico">🧑‍💼</div>
+        <div class="demo-txt"><b>HR</b><span>hr@worktier.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="techeng" onclick="quickLogin('techeng')">
+        <div class="demo-ico">⚙️</div>
+        <div class="demo-txt"><b>Tech Engineer</b><span>tech@worktier.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="admin" onclick="quickLogin('admin')">
+        <div class="demo-ico">🛠</div>
+        <div class="demo-txt"><b>System Developer</b><span>admin@worktier.my</span></div>
+      </button>
+      <button class="demo-btn" data-role="client" onclick="quickLogin('client')">
+        <div class="demo-ico">🔍</div>
+        <div class="demo-txt"><b>Client / Supplier</b><span>procurement@jssez-partner.my</span></div>
+      </button>
+    </div>
+
+    <div class="login-foot">
+      <b>Demo environment</b> — any password is accepted.<br/>
+      Data shown is sample data for presentation purposes.
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div id="app" class="hidden">
+
+  <div class="header-stack">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">WT</div>
+        <div>
+          <div class="brand-name">WorkTier</div>
+          <div class="brand-sub">Supply-Chain &amp; Industry Readiness</div>
+        </div>
+      </div>
+      <div class="topbar-right" id="userArea"></div>
+    </header>
+    <nav class="module-bar" id="moduleBar"></nav>
+  </div>
+
+  <!-- ============================================================
+       UNIFIED INTERNAL WORKSPACE
+       ============================================================ -->
+  <section id="view-internal" class="view hidden">
+    <div class="page">
+      <div class="page-head compact">
+        <div>
+          <div class="eyebrow" id="internalEyebrow">Internal Company Workspace</div>
+          <h1>Syarikat Kejuruteraan Saujana Sdn Bhd</h1>
+          <div class="chip-row" style="margin-top:8px">
+            <span class="badge tier3">● Tier 3 — High Readiness</span>
+            <span class="badge jsez">◆ JS-SEZ Aligned · Johor</span>
+            <span class="badge ghost">Nationwide Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="contextBar"></div>
+
+      <div id="tabContent">
+        <!-- 1. READINESS -->
+        <div class="tab-panel" data-panel="readiness">
+          <div class="card">
+            <div class="card-head">
+              <h2><span class="ico">📊</span> Company Readiness &amp; Tier Status</h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <span class="muted">Last assessment: 12 Jun 2025</span>
+                <button class="btn ghost sm" onclick="openCriteria()">📋 Tier Criteria</button>
+              </div>
+            </div>
+            <div class="readiness-body">
+              <div class="ring-wrap">
+                <div class="ring">
+                  <svg width="140" height="140" viewBox="0 0 140 140">
+                    <circle cx="70" cy="70" r="56" fill="none" stroke="#EEF2F6" stroke-width="12"/>
+                    <circle id="ringFill" cx="70" cy="70" r="56" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)"/>
+                    <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0EA5A5"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs>
+                  </svg>
+                  <div class="ring-val"><b id="ringScore">0</b><span>Overall</span></div>
+                </div>
+                <div class="ring-cap">Readiness Index<br/><b style="color:var(--emerald-d)">+6 pts this quarter</b></div>
+              </div>
+              <div class="score-list" id="scoreList"></div>
+              <div class="gap-panel" id="gapPanel"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. GANTT -->
+        <div class="tab-panel hidden" data-panel="gantt">
+          <div class="card">
+            <div class="card-head">
+              <h2><span class="ico">📅</span> Company-Level Gantt — All Projects 2025</h2>
+              <span class="muted">Progress auto-calculated · milestones (60%) + site reports (40%)</span>
+            </div>
+            <div class="gantt-scroll">
+              <div class="gantt">
+                <div class="gantt-head">
+                  <div class="g-label-head">Project / Team</div>
+                  <div class="g-months" id="ganttMonths"></div>
+                </div>
+                <div id="ganttRows"></div>
+              </div>
+            </div>
+            <div class="gantt-legend">
+              <div class="leg"><i style="background:linear-gradient(90deg,#0EA5A5,#10B981)"></i> Active</div>
+              <div class="leg"><i style="background:linear-gradient(90deg,#0F2942,#1E4368)"></i> Completed</div>
+              <div class="leg"><i style="background:rgba(245,158,11,.55);border:1px dashed rgba(245,158,11,.8)"></i> Planned</div>
+              <div class="leg"><i style="background:#fff;border:1px solid #CBD5E1;border-radius:50%"></i> Milestone marker</div>
+              <div class="leg" style="margin-left:auto;color:var(--slate-2)">🔒 Bars are dimmed for projects you are not assigned to</div>
+            </div>
+            <div id="projDetail"></div>
+          </div>
+        </div>
+
+        <!-- 3. REPORTS -->
+        <div class="tab-panel hidden" data-panel="reports">
+          <div class="two-col">
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <h2><span class="ico">📝</span> Daily Site Visit Report</h2>
+                <span class="badge ghost" id="reportFormStaff">Site SV</span>
+              </div>
+              <div id="reportFormWrap">
+                <form id="reportForm" onsubmit="submitReport(event)">
+                  <div class="field">
+                    <label for="rProject">Linked Project (assigned only)</label>
+                    <select id="rProject" required></select>
+                  </div>
+                  <div class="field-row">
+                    <div class="field"><label for="rDate">Visit Date</label><input type="date" id="rDate" required /></div>
+                    <div class="field"><label for="rWeather">Weather / Site Condition</label>
+                      <select id="rWeather">
+                        <option>Clear · Good</option><option>Light Rain · Workable</option>
+                        <option>Heavy Rain · Partial Stop</option><option>Hazy · Workable</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="rNotes">Progress Notes</label>
+                    <textarea id="rNotes" placeholder="e.g. Piling works completed at Grid C4–C9. Rebar delivery verified against DO." required></textarea>
+                  </div>
+                  <div class="field">
+                    <label>Inspection &amp; Compliance Checklist</label>
+                    <div class="check-list" id="checkList">
+                      <label class="check"><input type="checkbox" data-c="Site safety &amp; PPE compliance verified" checked /> Site safety &amp; PPE compliance verified</label>
+                      <label class="check"><input type="checkbox" data-c="Works match approved drawings" checked /> Works match approved drawings</label>
+                      <label class="check"><input type="checkbox" data-c="Material delivery / DO reconciled" checked /> Material delivery / DO reconciled</label>
+                      <label class="check"><input type="checkbox" data-c="Waste &amp; ESG disposal log updated" /> Waste &amp; ESG disposal log updated</label>
+                      <label class="check"><input type="checkbox" data-c="Workforce attendance synced" checked /> Workforce attendance synced</label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Site Photo Log</label>
+                    <div class="photo-strip" id="photoStrip"><button type="button" class="photo-add" onclick="addPhoto()">＋</button></div>
+                  </div>
+                  <div class="calc-note" style="margin-bottom:12px">
+                    ⚙️ <b>Site progress is auto-generated</b> from submitted reports and milestone completion. Manual % entry is disabled.
+                  </div>
+                  <button type="submit" class="btn emerald full">📤 Submit &amp; Auto-Generate Report</button>
+                </form>
+              </div>
+              <div id="reportFormLocked"></div>
+            </div>
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <h2><span class="ico">🗂</span> Auto-Generated Site Report Feed</h2>
+                <span class="muted" id="feedCount">3 reports</span>
+              </div>
+              <div class="feed" id="reportFeed"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SCHEDULE -->
+        <div class="tab-panel hidden" data-panel="schedule">
+          <div class="card">
+            <div class="card-head">
+              <h2><span class="ico">👷</span> Weekly Team Deployment</h2>
+              <span class="muted">Week 24 · 9–15 Jun 2025</span>
+            </div>
+            <div id="scheduleBody"></div>
+          </div>
+        </div>
+
+        <!-- 5. CLAIMS -->
+        <div class="tab-panel hidden" data-panel="claims">
+          <div id="claimsBody"></div>
+        </div>
+
+        <!-- 6. LEAVE -->
+        <div class="tab-panel hidden" data-panel="leave">
+          <div id="leaveBody"></div>
+        </div>
+
+        <!-- 7. ATTENDANCE -->
+        <div class="tab-panel hidden" data-panel="attendance">
+          <div id="attendanceBody"></div>
+        </div>
+
+        <!-- 8. FINANCE -->
+        <div class="tab-panel hidden" data-panel="finance">
+          <div class="card" style="border-left:3.5px solid #1E4368">
+            <div class="card-head">
+              <h2><span class="ico">💰</span> Financial &amp; Cashflow Overview — June 2025</h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <span class="badge ok">✔ Finance module</span>
+                <span class="badge ghost" id="finRoleBadge">Accountant view</span>
+              </div>
+            </div>
+            <div id="finKpis"></div>
+            <div class="fin-grid">
+              <div>
+                <div style="font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-2);margin-bottom:10px">Expenditure Breakdown</div>
+                <div id="finExp"></div>
+              </div>
+              <div>
+                <div style="font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-2);margin-bottom:10px">Cash In by Project</div>
+                <div id="finInc"></div>
+              </div>
+            </div>
+            <div class="card-head" style="margin:6px 0 10px">
+              <h2 style="font-size:13.8px"><span class="ico">📒</span> Company Ledger — Cash In / Cash Out</h2>
+              <div id="finLedgerFilter"></div>
+            </div>
+            <div id="finLedger"></div>
+          </div>
+        </div>
+
+        <!-- 9. PROJECTS (HOD/CEO) -->
+        <div class="tab-panel hidden" data-panel="projects">
+          <div id="projectsBody"></div>
+        </div>
+
+        <!-- 10. REVIEWS (TechEng) -->
+        <div class="tab-panel hidden" data-panel="reviews">
+          <div id="reviewsBody"></div>
+        </div>
+
+        <!-- 11. ACCESS CONTROL (TechEng) -->
+        <div class="tab-panel hidden" data-panel="access">
+          <div id="accessBody"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SYSTEM DEVELOPER
+       ============================================================ -->
+  <section id="view-admin" class="view hidden">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Platform Oversight</div>
+          <h1>Ecosystem Monitoring &amp; Support</h1>
+          <div class="chip-row">
+            <span class="badge jsez">◆ Malaysia · Nationwide + JS-SEZ</span>
+            <span class="badge ok">● System Healthy</span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" onclick="toast('📧 Digest of 5 pending reminders sent to SME admins')">📧 Send Bulk Reminders</button>
+          <button class="btn primary" onclick="toast('✅ Sync complete — 8 SME profiles refreshed')">⟳ Sync Profiles</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-label">Onboarded SMEs</div><div class="k-val">8</div><div class="k-sub"><b>+3</b> this quarter · across 5 zones</div></div>
+        <div class="kpi em"><div class="k-label">Tier Distribution</div>
+          <div class="tier-dist">
+            <div class="tier-pill t3"><div class="tp-n">3</div><div class="tp-l">TIER 3</div></div>
+            <div class="tier-pill t2"><div class="tp-n">3</div><div class="tp-l">TIER 2</div></div>
+            <div class="tier-pill t1"><div class="tp-n">2</div><div class="tp-l">TIER 1</div></div>
+          </div>
+        </div>
+        <div class="kpi"><div class="k-label">Active Projects</div><div class="k-val">19</div><div class="k-sub">Tracked across all SME tenants</div></div>
+        <div class="kpi co"><div class="k-label">Incomplete Profiles</div><div class="k-val">3</div><div class="k-sub">Below 80% completion threshold</div></div>
+        <div class="kpi am"><div class="k-label">Overdue Reports</div><div class="k-val">5</div><div class="k-sub">No site log submitted &gt; 48 hrs</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="ico">🗃</span> SME Directory &amp; Profile Tracker</h2>
+          <span class="muted">Click any row to open the management drawer</span>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><span class="si">🔍</span><input type="text" id="adminSearch" placeholder="Search company, industry or zone…" oninput="renderAdminTable()" /></div>
+          <select class="pill" id="adminTierFilter" onchange="renderAdminTable()">
+            <option value="all">All Tiers</option><option value="3">Tier 3 — High Readiness</option>
+            <option value="2">Tier 2 — Developing</option><option value="1">Tier 1 — Foundation</option>
+          </select>
+          <select class="pill" id="adminZoneFilter" onchange="renderAdminTable()">
+            <option value="all">All Zones</option><option>JS-SEZ (Johor)</option>
+            <option>Central (Klang Valley)</option><option>Northern (Penang)</option>
+            <option>East Coast (Kuantan)</option><option>East Malaysia (Sabah)</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data dir">
+            <thead><tr><th>Company</th><th>Industry</th><th>Location / Zone</th><th>Tier</th><th>Profile %</th><th>Last Update</th><th>Flags</th><th></th></tr></thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CLIENT / SUPPLIER
+       ============================================================ -->
+  <section id="view-client" class="view hidden">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Verified SME Discovery Portal</div>
+          <h1>Find Supply-Chain Ready Partners</h1>
+          <div class="chip-row">
+            <span class="badge jsez">◆ Filtering by JS-SEZ &amp; nationwide zones</span>
+            <span class="badge ok">● All listings verified by WorkTier</span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" onclick="resetClientFilters()">↺ Reset Filters</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="fb-title">Target Client Filter</div>
+        <div class="filter-grid">
+          <div class="field"><label for="fTier">Target Tier</label>
+            <select class="pill" id="fTier" style="width:100%" onchange="renderClientGrid()">
+              <option value="all">All Tiers</option><option value="3">Tier 3 — High Readiness</option>
+              <option value="2">Tier 2 — Developing</option><option value="1">Tier 1 — Foundation</option>
+            </select>
+          </div>
+          <div class="field"><label for="fIndustry">Industry</label>
+            <select class="pill" id="fIndustry" style="width:100%" onchange="renderClientGrid()">
+              <option value="all">All Industries</option><option>Construction</option>
+              <option>Engineering</option><option>Logistics</option><option>Manufacturing</option>
+            </select>
+          </div>
+          <div class="field"><label for="fZone">Location / Economic Zone</label>
+            <select class="pill" id="fZone" style="width:100%" onchange="renderClientGrid()">
+              <option value="all">All Zones</option><option>JS-SEZ (Johor)</option>
+              <option>Central (Klang Valley)</option><option>Northern (Penang)</option>
+              <option>East Coast (Kuantan)</option><option>East Malaysia (Sabah)</option>
+            </select>
+          </div>
+          <div class="field"><label for="fStatus">Readiness Status</label>
+            <select class="pill" id="fStatus" style="width:100%" onchange="renderClientGrid()">
+              <option value="all">Any Status</option>
+              <option value="verified">Verified &amp; Profile Complete</option>
+              <option value="incomplete">Profile Incomplete</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="filter-count" id="filterCount"></div>
+      <div class="sme-grid" id="clientGrid"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="dh-top">
+      <div><h3 id="drawerName">—</h3><div class="dh-sub" id="drawerSub">—</div></div>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Tier Classification Criteria</h3><button class="btn ghost sm" onclick="closeModal()">✕ Close</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="t-ico">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ============================================================
+   ACCOUNTS
+   ============================================================ */
+const ACCOUNTS = {
+  sme:{ role:'sme', email:'sme@saujana-eng.my', name:'Syarikat Kejuruteraan Saujana Sdn Bhd', shortName:'Saujana Staff', roleLabel:'SME / Staff', avatar:'SE', avatarClass:'' },
+  accountant:{ role:'accountant', email:'accountant@worktier.my', name:'Pn. Nurul Huda — Finance', shortName:'Accountant', roleLabel:'Accountant', avatar:'AC', avatarClass:'fin' },
+  ceo:{ role:'ceo', email:'ceo@worktier.my', name:'Dato Ir Ts Dr Aeyden', shortName:'Dato Aeyden', roleLabel:'Chief Executive Officer', avatar:'DA', avatarClass:'ceo' },
+  hod:{ role:'hod', email:'hod@worktier.my', name:'Datin Ir Ts Dr Athirah', shortName:'Datin Athirah', roleLabel:'Head of Operations', avatar:'HA', avatarClass:'hod' },
+  hr:{ role:'hr', email:'hr@worktier.my', name:'Pn. Zubaidah — HR', shortName:'HR', roleLabel:'HR Manager', avatar:'HR', avatarClass:'hr' },
+  techeng:{ role:'techeng', email:'tech@worktier.my', name:'Ir Aifa', shortName:'Ir Aifa', roleLabel:'Technical Engineer / Operation', avatar:'IA', avatarClass:'tech' },
+  admin:{ role:'admin', email:'admin@worktier.my', name:'WorkTier Technical & Ecosystem Team', shortName:'WorkTier Admin', roleLabel:'System Developer', avatar:'WT', avatarClass:'admin' },
+  client:{ role:'client', email:'procurement@jssez-partner.my', name:'JS-SEZ / Industry Procurement Partner', shortName:'JS-SEZ Procurement', roleLabel:'Client / Supplier', avatar:'JP', avatarClass:'client' }
+};
+
+const INTERNAL_ROLES = ['sme','accountant','ceo','hod','hr','techeng'];
+
+/* ============================================================
+   TAB CONFIG PER ROLE
+   ============================================================ */
+const ROLE_TABS = {
+  sme:[
+    {id:'readiness', label:'📊 Readiness & Tier'},
+    {id:'gantt', label:'📅 Company Gantt'},
+    {id:'reports', label:'📝 Site Reports'},
+    {id:'schedule', label:'👷 Team Schedule'},
+    {id:'claims', label:'🧾 Claims'},
+    {id:'leave', label:'📅 Leave & Calendar'},
+    {id:'attendance', label:'🕐 Attendance'}
+  ],
+  accountant:[
+    {id:'readiness', label:'📊 Readiness & Tier'},
+    {id:'gantt', label:'📅 Company Gantt'},
+    {id:'reports', label:'📝 Site Reports'},
+    {id:'schedule', label:'👷 Team Schedule'},
+    {id:'claims', label:'🧾 Claims'},
+    {id:'leave', label:'📅 Leave & Calendar'},
+    {id:'attendance', label:'🕐 Attendance'},
+    {id:'finance', label:'💰 Finance & Assets'}
+  ],
+  ceo:[
+    {id:'readiness', label:'📊 Readiness & Tier'},
+    {id:'gantt', label:'📅 Company Gantt'},
+    {id:'reports', label:'📝 Site Reports'},
+    {id:'schedule', label:'👷 Team Schedule'},
+    {id:'claims', label:'🧾 Claims'},
+    {id:'leave', label:'📅 Leave & Calendar'},
+    {id:'attendance', label:'🕐 Attendance'},
+    {id:'finance', label:'💰 Finance & Assets'},
+    {id:'projects', label:'🏗 New Project & Approvals'}
+  ],
+  hod:[
+    {id:'readiness', label:'📊 Readiness & Tier'},
+    {id:'gantt', label:'📅 Company Gantt'},
+    {id:'reports', label:'📝 Site Reports'},
+    {id:'schedule', label:'👷 Team Schedule'},
+    {id:'claims', label:'🧾 Claims'},
+    {id:'leave', label:'📅 Leave & Calendar'},
+    {id:'attendance', label:'🕐 Attendance'},
+    {id:'projects', label:'🏗 New Project & Approvals'}
+  ],
+  hr:[
+    {id:'readiness', label:'📊 Readiness & Tier'},
+    {id:'gantt', label:'📅 Company Gantt'},
+    {id:'reports', label:'📝 Site Reports'},
+    {id:'schedule', label:'👷 Team Schedule'},
+    {id:'claims', label:'🧾 Claims'},
+    {id:'leave', label:'📅 Leave & Calendar'},
+    {id:'attendance', label:'🕐 Attendance'}
+  ],
+  techeng:[
+    {id:'readiness', label:'📊 Readiness & Tier'},
+    {id:'gantt', label:'📅 Company Gantt'},
+    {id:'reports', label:'📝 Site Reports'},
+    {id:'schedule', label:'👷 Team Schedule'},
+    {id:'claims', label:'🧾 Claims'},
+    {id:'leave', label:'📅 Leave & Calendar'},
+    {id:'attendance', label:'🕐 Attendance'},
+    {id:'reviews', label:'🔍 Project Reviews'},
+    {id:'access', label:'⚙️ Access Control', badge:'WIP'}
+  ]
+};
+
+/* ============================================================
+   STAFF
+   ============================================================ */
+const STAFF = [
+  { id:'stf1', name:'J. Rahim',         role:'Site Supervisor',          projects:['p2','p3'] },
+  { id:'stf2', name:'S. Aisyah',        role:'Asst. Supervisor',         projects:['p2','p3'] },
+  { id:'stf3', name:'Sr. Lim Wei Chen', role:'Site Engineer',            projects:['p2'] },
+  { id:'stf4', name:'Ir. Hafiz Rahman', role:'Project Manager',          projects:['p1','p2','p3','p4'] },
+  { id:'stf5', name:'Datin Ir Ts Dr Athirah', role:'HOD — Head of Operations', projects:['p1','p2','p3','p4','p5'], special:true, loginRole:'hod' },
+  { id:'stf6', name:'Pn. Zubaidah',     role:'HR Manager',               projects:[], special:true, loginRole:'hr' },
+  { id:'stf7', name:'M. Faizal',        role:'Safety Officer',           projects:['p2','p3'] },
+  { id:'stf8', name:'N. Hidayat',       role:'Site Worker',              projects:['p2'] },
+  { id:'stf9', name:'Ir Aifa',          role:'Technical Engineer / Operation', projects:[], special:true, loginRole:'techeng' },
+  { id:'stf10',name:'Pn. Nurul Huda',   role:'Accountant',               projects:[], special:true, loginRole:'accountant' },
+  { id:'stf11',name:'Dato Ir Ts Dr Aeyden', role:'Chief Executive Officer', projects:['p1','p2','p3','p4','p5'], special:true, loginRole:'ceo' }
+];
+
+/* ============================================================
+   ROLE PERMISSIONS
+   ============================================================ */
+const ROLE_PERMS = {
+  sme:       { approveClaims:false, approveLeave:false, viewAllClaims:false, viewAllLeave:false, viewAttendanceLogs:false, processPayments:false, processLeave:false, viewFinance:false, manageAccess:false, createProjects:false, reviewProjects:false, approveProjects:false },
+  accountant:{ approveClaims:false, approveLeave:false, viewAllClaims:true,  viewAllLeave:false, viewAttendanceLogs:false, processPayments:true,  processLeave:false, viewFinance:true,  manageAccess:false, createProjects:false, reviewProjects:false, approveProjects:false },
+  ceo:       { approveClaims:true,  approveLeave:true,  viewAllClaims:true,  viewAllLeave:true,  viewAttendanceLogs:true,  processPayments:false, processLeave:false, viewFinance:true,  manageAccess:false, createProjects:true,  reviewProjects:false, approveProjects:true },
+  hod:       { approveClaims:true,  approveLeave:true,  viewAllClaims:true,  viewAllLeave:true,  viewAttendanceLogs:false, processPayments:false, processLeave:false, viewFinance:false, manageAccess:false, createProjects:true,  reviewProjects:false, approveProjects:false },
+  hr:        { approveClaims:false, approveLeave:false, viewAllClaims:false, viewAllLeave:true,  viewAttendanceLogs:true,  processPayments:false, processLeave:true,  viewFinance:false, manageAccess:false, createProjects:false, reviewProjects:false, approveProjects:false },
+  techeng:   { approveClaims:false, approveLeave:false, viewAllClaims:false, viewAllLeave:false, viewAttendanceLogs:false, processPayments:false, processLeave:false, viewFinance:false, manageAccess:true,  createProjects:false, reviewProjects:true,  approveProjects:false }
+};
+
+/* ============================================================
+   DATA
+   ============================================================ */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DEMO_TODAY = '2025-06-16';
+const TIER_META = { 3:{label:'Tier 3 — High Readiness',cls:'tier3',color:'#10B981'}, 2:{label:'Tier 2 — Developing',cls:'tier2',color:'#F59E0B'}, 1:{label:'Tier 1 — Foundation',cls:'tier1',color:'#F87171'} };
+
+const PROJECTS = [
+  { id:'p1', code:'SKJ-2401', name:'JB Industrial Park – Phase 2 Earthworks', team:'Team Alpha', lead:'Ir. Hafiz', start:0, dur:4, budget:'RM 4.2M',
+    milestones:[{n:'Site mobilisation',d:true},{n:'Cut & fill 60%',d:true},{n:'Drainage complete',d:true},{n:'Handover / CPC',d:true}] },
+  { id:'p2', code:'SKJ-2402', name:'JS-SEZ Data Centre Fit-Out — Nusajaya', team:'Team Bravo', lead:'Sr. Lim', start:3, dur:5, budget:'RM 11.6M',
+    milestones:[{n:'Structural steel erection',d:true},{n:'MEP rough-in',d:true},{n:'Cooling plant install',d:false},{n:'Testing & commissioning',d:false}] },
+  { id:'p3', code:'SKJ-2403', name:'Sedenak Tech Park Access Road', team:'Team Charlie', lead:'Ir. Devi', start:6, dur:4, budget:'RM 6.8M',
+    milestones:[{n:'Sub-grade prep',d:true},{n:'Base course laying',d:false},{n:'Asphalt surfacing',d:false},{n:'Road marking & signage',d:false}] },
+  { id:'p4', code:'SKJ-2405', name:'Pasir Gudang Warehouse Retrofit', team:'Team Alpha', lead:'Ir. Hafiz', start:8, dur:3, budget:'RM 3.1M',
+    milestones:[{n:'Design sign-off',d:false},{n:'Roof structure works',d:false},{n:'Fire system upgrade',d:false},{n:'Occupancy approval',d:false}] },
+  { id:'p5', code:'SKJ-2312', name:'Kulai Sub-Station Civil Works', team:'Team Delta', lead:'Sr. Tan', start:1, dur:3, budget:'RM 2.4M',
+    milestones:[{n:'Excavation & piling',d:true},{n:'Foundation pour',d:true},{n:'Cable trench works',d:true},{n:'Handover',d:true}] }
+];
+
+let REPORTS = [
+  { id:'SR-0142', projectId:'p2', date:'2025-06-12', by:'J. Rahim', supervisor:'J. Rahim (Site SV)', weather:'Clear · Good', notes:'Cooling plant skid delivered and positioned at Level 3 plant room. MEP rough-in for Zone B completed to 85%. Rebar inspection passed by consultant at Grid C4–C9.', checks:[{l:'Site safety & PPE',ok:true},{l:'Matches approved drawings',ok:true},{l:'Material DO reconciled',ok:true},{l:'ESG disposal log',ok:false},{l:'Attendance synced',ok:true}], photos:['IMG_4821','IMG_4822'], fresh:false },
+  { id:'SR-0141', projectId:'p3', date:'2025-06-11', by:'J. Rahim', supervisor:'J. Rahim (Site SV)', weather:'Light Rain · Workable', notes:'Sub-grade preparation reached CH 0+450. Rain caused 2-hour stoppage; dewatering pump deployed. Base course material scheduled for 14 Jun.', checks:[{l:'Site safety & PPE',ok:true},{l:'Matches approved drawings',ok:true},{l:'Material DO reconciled',ok:true},{l:'ESG disposal log',ok:true},{l:'Attendance synced',ok:true}], photos:['IMG_4815'], fresh:false },
+  { id:'SR-0140', projectId:'p2', date:'2025-06-10', by:'S. Aisyah', supervisor:'S. Aisyah (Asst. SV)', weather:'Hazy · Workable', notes:'Structural steel erection completed at Grid A1–A8. Welding inspection (UT) passed 100%. Two non-conformance items closed out from previous visit.', checks:[{l:'Site safety & PPE',ok:true},{l:'Matches approved drawings',ok:true},{l:'Material DO reconciled',ok:false},{l:'ESG disposal log',ok:true},{l:'Attendance synced',ok:true}], photos:['IMG_4802','IMG_4803'], fresh:false },
+  { id:'SR-0139', projectId:'p2', date:'2025-06-09', by:'Sr. Lim Wei Chen', supervisor:'Sr. Lim (Site Engineer)', weather:'Clear · Good', notes:'Piling rig mobilised to Grid D. Pile cap formwork started. Site access road compacted and watered for dust control.', checks:[{l:'Site safety & PPE',ok:true},{l:'Matches approved drawings',ok:true},{l:'Material DO reconciled',ok:true},{l:'ESG disposal log',ok:true},{l:'Attendance synced',ok:true}], photos:['IMG_4795'], fresh:false }
+];
+
+let CLAIMS = [
+  { id:'C-1042', staffId:'stf1', date:'2025-06-12', amount:180.00, category:'Site Transport', desc:'Taxi to JS-SEZ site for material inspection and DO verification.', receipt:'receipt_C1042.pdf', status:'Paid', timeline:[{label:'Submitted',date:'2025-06-12',tone:'done'},{label:'Approved by HOD',date:'2025-06-13',tone:'done'},{label:'Paid by Accountant',date:'2025-06-14',tone:'done'}] },
+  { id:'C-1043', staffId:'stf2', date:'2025-06-11', amount:95.00, category:'Site Meal Allowance', desc:'Meal allowance for 2 days of overtime site supervision.', receipt:'receipt_C1043.pdf', status:'Paid', timeline:[{label:'Submitted',date:'2025-06-11',tone:'done'},{label:'Approved by CEO',date:'2025-06-12',tone:'done'},{label:'Paid by Accountant',date:'2025-06-13',tone:'done'}] },
+  { id:'C-1044', staffId:'stf3', date:'2025-06-10', amount:240.50, category:'Client Meeting Travel', desc:'Travel to client office in Nusajaya for design coordination meeting.', receipt:'receipt_C1044.pdf', status:'Submitted', timeline:[{label:'Submitted',date:'2025-06-10',tone:'done'}] },
+  { id:'C-1045', staffId:'stf7', date:'2025-06-08', amount:412.00, category:'Safety Equipment', desc:'Purchase of replacement safety harnesses and barricade tape for site.', receipt:'receipt_C1045.pdf', status:'Submitted', timeline:[{label:'Submitted',date:'2025-06-08',tone:'done'}] },
+  { id:'C-1046', staffId:'stf8', date:'2025-06-13', amount:76.00, category:'Site Meal Allowance', desc:'Meal allowance for night shift concrete pour.', receipt:'receipt_C1046.pdf', status:'Submitted', timeline:[{label:'Submitted',date:'2025-06-13',tone:'done'}] },
+  { id:'C-1047', staffId:'stf4', date:'2025-06-05', amount:620.00, category:'Outstation Lodging', desc:'2 nights lodging for site coordination at Nusajaya project.', receipt:'receipt_C1047.pdf', status:'Approved', timeline:[{label:'Submitted',date:'2025-06-05',tone:'done'},{label:'Approved by HOD',date:'2025-06-06',tone:'done'}] },
+  { id:'C-1048', staffId:'stf2', date:'2025-06-07', amount:52.00, category:'Parking', desc:'Parking charges at client office — duplicate submission.', receipt:'receipt_C1048.pdf', status:'Rejected', timeline:[{label:'Submitted',date:'2025-06-07',tone:'done'},{label:'Rejected by HOD',date:'2025-06-09',tone:'rej'}] },
+  { id:'C-1049', staffId:'stf1', date:'2025-06-14', amount:148.00, category:'Tools & Consumables', desc:'Replacement measuring tape, markers and PPE gloves for site team.', receipt:'receipt_C1049.pdf', status:'Submitted', timeline:[{label:'Submitted',date:'2025-06-14',tone:'done'}] }
+];
+
+let LEAVES = [
+  { id:'L-301', staffId:'stf7', type:'Annual Leave', from:'2025-06-12', to:'2025-06-14', days:3, reason:'Family trip', status:'Processed', timeline:[{label:'Submitted',date:'2025-06-09',tone:'done'},{label:'Approved by HOD',date:'2025-06-10',tone:'done'},{label:'Processed by HR',date:'2025-06-10',tone:'done'}] },
+  { id:'L-302', staffId:'stf8', type:'Medical Leave', from:'2025-06-16', to:'2025-06-17', days:2, reason:'Clinic medical certificate', status:'Approved', timeline:[{label:'Submitted',date:'2025-06-12',tone:'done'},{label:'Approved by CEO',date:'2025-06-13',tone:'done'}] },
+  { id:'L-303', staffId:'stf2', type:'Emergency Leave', from:'2025-06-09', to:'2025-06-09', days:1, reason:'Family emergency', status:'Processed', timeline:[{label:'Submitted',date:'2025-06-09',tone:'done'},{label:'Approved by HOD',date:'2025-06-09',tone:'done'},{label:'Processed by HR',date:'2025-06-09',tone:'done'}] },
+  { id:'L-304', staffId:'stf3', type:'Annual Leave', from:'2025-06-23', to:'2025-06-25', days:3, reason:'Personal vacation', status:'Submitted', timeline:[{label:'Submitted',date:'2025-06-13',tone:'done'}] },
+  { id:'L-305', staffId:'stf1', type:'Annual Leave', from:'2025-06-30', to:'2025-07-02', days:3, reason:'Family event out of state', status:'Submitted', timeline:[{label:'Submitted',date:'2025-06-15',tone:'done'}] },
+  { id:'L-306', staffId:'stf7', type:'Medical Leave', from:'2025-06-18', to:'2025-06-18', days:1, reason:'Dental appointment', status:'Rejected', timeline:[{label:'Submitted',date:'2025-06-15',tone:'done'},{label:'Rejected by HOD',date:'2025-06-16',tone:'rej'}] }
+];
+
+let ATTENDANCE_LOG = [
+  { id:'A-901', staffId:'stf1', date:'2025-06-16', site:'JS-SEZ Data Centre (Nusajaya)', inT:'08:02', outT:'—', face:'verified', loc:'1.4265° N, 103.6280° E · within 45 m geofence' },
+  { id:'A-900', staffId:'stf2', date:'2025-06-16', site:'Sedenak Tech Park Access Road', inT:'08:11', outT:'—', face:'verified', loc:'1.5210° N, 103.6140° E · within 38 m geofence' },
+  { id:'A-899', staffId:'stf3', date:'2025-06-16', site:'JS-SEZ Data Centre (Nusajaya)', inT:'07:48', outT:'18:40', face:'verified', loc:'1.4266° N, 103.6282° E · within 41 m geofence' },
+  { id:'A-898', staffId:'stf7', date:'2025-06-15', site:'JS-SEZ Data Centre (Nusajaya)', inT:'07:55', outT:'17:50', face:'verified', loc:'1.4264° N, 103.6279° E · within 47 m geofence' },
+  { id:'A-897', staffId:'stf8', date:'2025-06-15', site:'JS-SEZ Data Centre (Nusajaya)', inT:'07:30', outT:'17:45', face:'verified', loc:'1.4267° N, 103.6281° E · within 39 m geofence' },
+  { id:'A-896', staffId:'stf1', date:'2025-06-15', site:'JS-SEZ Data Centre (Nusajaya)', inT:'08:05', outT:'18:12', face:'verified', loc:'1.4265° N, 103.6280° E · within 45 m geofence' }
+];
+
+const ASSETS = { cash:1860000, equipment:2340000, receivables:1220000 };
+let LEDGER = [
+  { id:'L-01', date:'2025-06-02', type:'in',  category:'Client Income', project:'JS-SEZ Data Centre', desc:'Progress payment #3 — JS-SEZ Data Centre (Nusajaya)', payee:'JS-SEZ Main Contractor', link:'Client Payment', amount:620000 },
+  { id:'L-02', date:'2025-06-03', type:'out', category:'Payroll', project:'—', desc:'Payroll — June salaries (34 staff)', payee:'Staff Payroll (Gaji)', link:'Payroll', amount:386500 },
+  { id:'L-03', date:'2025-06-08', type:'out', category:'Operations/Site', project:'JS-SEZ Data Centre', desc:'Material purchase — steel rebar', payee:'MySteel Sdn Bhd', link:'Supplier', amount:214000 },
+  { id:'L-04', date:'2025-06-09', type:'in',  category:'Client Income', project:'Sedenak Tech Park Road', desc:'Progress payment #2 — Sedenak Tech Park Access Road', payee:'Sedenak Tech Park Sdn Bhd', link:'Client Payment', amount:410000 },
+  { id:'L-05', date:'2025-06-10', type:'out', category:'Operations/Site', project:'JS-SEZ Data Centre', desc:'Equipment rental — mobile crane (5 days)', payee:'Sewa Kren Johor', link:'Supplier', amount:48000 },
+  { id:'L-06', date:'2025-06-13', type:'out', category:'Claims', project:'—', desc:'Claim payout — C-1043 (S. Aisyah)', payee:'S. Aisyah', link:'Claim', amount:95 },
+  { id:'L-07', date:'2025-06-14', type:'out', category:'Claims', project:'—', desc:'Claim payout — C-1042 (J. Rahim)', payee:'J. Rahim', link:'Claim', amount:180 },
+  { id:'L-08', date:'2025-06-15', type:'out', category:'Operations/Site', project:'Sedenak Tech Park Road', desc:'Subcontractor payment — earthworks', payee:'Terra Works Sdn Bhd', link:'Supplier', amount:180000 },
+  { id:'L-09', date:'2025-06-17', type:'in',  category:'Client Income', project:'Kulai Sub-Station', desc:'Retention release — Kulai Sub-Station Civil Works', payee:'Tenaga Nasional Berhad', link:'Client Payment', amount:155000 },
+  { id:'L-10', date:'2025-06-18', type:'out', category:'Assets/Other', project:'—', desc:'Asset purchase — Excavator CAT 320', payee:'Heavy Equipment Malaysia', link:'Asset', amount:320000 },
+  { id:'L-11', date:'2025-06-20', type:'out', category:'Payroll', project:'—', desc:'Payroll — site workers (22 pax)', payee:'Site Workforce Payroll (Gaji)', link:'Payroll', amount:94200 },
+  { id:'L-12', date:'2025-06-24', type:'in',  category:'Client Income', project:'Pasir Gudang Retrofit', desc:'Mobilisation payment — Pasir Gudang Warehouse Retrofit', payee:'Pasir Gudang Logistics Park', link:'Client Payment', amount:85000 },
+  { id:'L-13', date:'2025-06-25', type:'out', category:'Claims', project:'—', desc:'Claim payout — C-1047 (Ir. Hafiz)', payee:'Ir. Hafiz Rahman', link:'Claim', amount:620 },
+  { id:'L-14', date:'2025-06-26', type:'out', category:'Claims', project:'—', desc:'Claims batch payout — 11 claims', payee:'Various staff', link:'Claim', amount:4180 },
+  { id:'L-15', date:'2025-06-27', type:'out', category:'Operations/Site', project:'—', desc:'Utilities & site fuel', payee:'Various vendors', link:'Operations', amount:32400 },
+  { id:'L-16', date:'2025-06-28', type:'in',  category:'Client Income', project:'JB Industrial Park Phase 2', desc:'Final claim — JB Industrial Park Phase 2', payee:'JB Industrial Park Developer', link:'Client Payment', amount:150000 }
+];
+
+const CAT_COLORS = { 'Payroll':'#1E4368','Operations/Site':'#0EA5A5','Assets/Other':'#F59E0B','Claims':'#F87171','Client Income':'#10B981' };
+const INC_PALETTE = ['#10B981','#0EA5A5','#1E4368','#F59E0B','#94A3B8','#8B5CF6'];
+
+const SITE_COLORS = { 'SKJ-2402':'sc0','SKJ-2403':'sc1','SKJ-2405':'sc2','SKJ-2401':'sc3','OFF':'sc-off' };
+const TEAM_SCHEDULE = [
+  { name:'Ir. Hafiz Rahman', role:'Project Manager', days:['SKJ-2402','SKJ-2402','OFF','SKJ-2403','SKJ-2403','OFF'] },
+  { name:'Sr. Lim Wei Chen', role:'Site Engineer',   days:['SKJ-2402','SKJ-2402','SKJ-2402','OFF','SKJ-2402','SKJ-2402'] },
+  { name:'Ir. Devi Nair',    role:'Site Engineer',   days:['SKJ-2403','SKJ-2403','SKJ-2403','SKJ-2403','OFF','OFF'] },
+  { name:'J. Rahim',         role:'Site Supervisor', days:['SKJ-2402','SKJ-2403','SKJ-2402','SKJ-2403','SKJ-2402','OFF'] },
+  { name:'S. Aisyah',        role:'Asst. Supervisor',days:['SKJ-2403','OFF','SKJ-2402','SKJ-2402','SKJ-2403','SKJ-2405'] },
+  { name:'M. Faizal',        role:'Safety Officer',  days:['SKJ-2402','SKJ-2403','SKJ-2402','SKJ-2403','OFF','OFF'] }
+];
+
+/* ============================================================
+   NEW: PROJECT REQUESTS
+   ============================================================ */
+let PROJECT_REQUESTS = [
+  { id:'PR-002', code:'SKJ-2410', name:'Iskandar Puteri Logistics Hub — Civil Works',
+    description:'Civil works package including earthworks, drainage, and reinforced concrete for a 12-acre logistics hub in Iskandar Puteri, Johor.',
+    budget:'RM 9.2M', duration:4, startMonth:9,
+    milestones:[{n:'Site mobilisation',d:false},{n:'Earthworks & drainage',d:false},{n:'RC foundation',d:false},{n:'Handover',d:false}],
+    assignedStaff:['stf1','stf2','stf3'],
+    documents:[{name:'Tender Document.pdf', size:'2.4 MB'},{name:'Bill of Quantities.xlsx', size:'856 KB'},{name:'Site Layout Drawing.dwg', size:'5.1 MB'}],
+    submittedBy:'stf5', submittedDate:'2025-06-14',
+    status:'Pending Technical Review',
+    timeline:[{label:'Submitted by HOD', date:'2025-06-14', tone:'done'}],
+    technicalNotes:'', ceoNotes:'', projectId:'p6' },
+  { id:'PR-001', code:'SKJ-2409', name:'Senai Airport Cargo Apron Expansion',
+    description:'Expansion of cargo apron including concrete paving, stormwater drainage, and ground support equipment hardstands at Senai Airport.',
+    budget:'RM 7.8M', duration:3, startMonth:8,
+    milestones:[{n:'Site clearing',d:false},{n:'Concrete paving',d:false},{n:'Drainage works',d:false},{n:'Markings & handover',d:false}],
+    assignedStaff:['stf2','stf7'],
+    documents:[{name:'Project Brief.pdf', size:'1.8 MB'},{name:'Milestone Plan.xlsx', size:'420 KB'}],
+    submittedBy:'stf5', submittedDate:'2025-06-10',
+    status:'Pending CEO Approval',
+    timeline:[{label:'Submitted by HOD', date:'2025-06-10', tone:'done'},{label:'Technical Review Passed', date:'2025-06-12', tone:'done'}],
+    technicalNotes:'All documents verified. Milestone plan realistic. Recommended for CEO approval.',
+    ceoNotes:'', projectId:'p7' }
+];
+
+/* ============================================================
+   NEW: NOTIFICATIONS
+   ============================================================ */
+let NOTIFICATIONS = [
+  { id:'N-001', staffId:'stf1', title:'Site report reminder', body:'Daily site report for SKJ-2402 is due by 18:00 today.', date:'2025-06-16', read:false, type:'reminder' },
+  { id:'N-002', staffId:'stf1', title:'Claim paid', body:'Your claim C-1042 (RM 180.00) has been paid by the Accountant.', date:'2025-06-14', read:false, type:'claim' },
+  { id:'N-003', staffId:'stf11', title:'Project pending CEO approval', body:'SKJ-2409 — Senai Airport Cargo Apron Expansion passed technical review. Awaiting your approval.', date:'2025-06-12', read:false, type:'approval' },
+  { id:'N-004', staffId:'stf9', title:'Project pending technical review', body:'SKJ-2410 — Iskandar Puteri Logistics Hub submitted by HOD. Please review documents.', date:'2025-06-14', read:false, type:'review' },
+  { id:'N-005', staffId:'stf5', title:'Project passed technical review', body:'SKJ-2409 has passed technical review and is now pending CEO approval.', date:'2025-06-12', read:true, type:'approval' }
+];
+
+/* ============================================================
+   TECH ACCESS MODULE DATA
+   ============================================================ */
+const STAFF_ACCESS = [
+  { staffId:'stf1',  level:'Standard', modules:['Projects','Site Reports','Own Claims','Leave'], lastUpdated:'2025-06-10' },
+  { staffId:'stf2',  level:'Standard', modules:['Projects','Site Reports','Own Claims','Leave'], lastUpdated:'2025-06-10' },
+  { staffId:'stf3',  level:'Standard', modules:['Projects','Site Reports','Own Claims','Leave'], lastUpdated:'2025-06-08' },
+  { staffId:'stf4',  level:'Manager',  modules:['Projects','Site Reports','Team Schedule','Own Claims'], lastUpdated:'2025-06-05' },
+  { staffId:'stf5',  level:'HOD',      modules:['All Projects','Claim Approvals','Leave Approvals','New Project'], lastUpdated:'2025-06-01' },
+  { staffId:'stf6',  level:'HR',       modules:['Leave Admin','Attendance Logs','Staff Directory'], lastUpdated:'2025-06-02' },
+  { staffId:'stf7',  level:'Standard', modules:['Projects','Site Reports','Own Claims','Leave'], lastUpdated:'2025-06-10' },
+  { staffId:'stf8',  level:'Basic',    modules:['Projects','Own Claims','Leave'], lastUpdated:'2025-06-12' },
+  { staffId:'stf9',  level:'Technical',modules:['Staff Access','System Support','Project Reviews'], lastUpdated:'2025-06-14' },
+  { staffId:'stf10', level:'Finance',  modules:['Finance View','Payment Processing','Own Claims'], lastUpdated:'2025-06-11' },
+  { staffId:'stf11', level:'Executive',modules:['All Modules','Finance View','Approvals','Attendance Logs'], lastUpdated:'2025-06-01' }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  role:null, staffId:'stf1', activeProject:'p2', photoCount:0,
+  activeTab:'readiness', ledgerFilter:'all', connected:new Set(),
+  scanMode:null, payProof:null, npDocs:null
+};
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function fmtDate(iso){ if(!iso) return '—'; const d = new Date(iso + 'T00:00:00'); if(isNaN(d)) return iso; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDateShort(iso){ if(!iso) return '—'; const d = new Date(iso + 'T00:00:00'); if(isNaN(d)) return iso; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }
+function rm(n){ return 'RM ' + Number(n).toLocaleString('en-MY',{maximumFractionDigits:0}); }
+function rm2(n){ return 'RM ' + Number(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function compact(n){ if(n >= 1e6) return 'RM ' + (n/1e6).toFixed(2) + 'M'; if(n >= 1e3) return 'RM ' + (n/1e3).toFixed(1) + 'K'; return rm(n); }
+function nowTime(){ return new Date().toTimeString().slice(0,5); }
+function initials(name){ return name.split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function esc(s){ return String(s).replace(/'/g,"\\'"); }
+function formatSize(bytes){ if(bytes < 1024) return bytes + ' B'; if(bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB'; return (bytes/(1024*1024)).toFixed(1) + ' MB'; }
+
+let toastTimer;
+function toast(msg){ $('toastMsg').textContent = msg; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.remove('show'),3200); }
+function scoreColor(v){ if(v >= 80) return 'var(--emerald)'; if(v >= 60) return 'var(--amber)'; return 'var(--coral)'; }
+function getPerms(){ return ROLE_PERMS[state.role] || ROLE_PERMS.sme; }
+function actingStaff(){ return STAFF.find(s=>s.id === state.staffId) || STAFF[0]; }
+function staffById(id){ return STAFF.find(s=>s.id === id) || {name:'Unknown', role:''}; }
+
+/* ============================================================
+   AUTO PROGRESS
+   ============================================================ */
+function reportsFor(pid){ return REPORTS.filter(r=>r.projectId === pid); }
+function autoProgress(p){
+  const done = p.milestones.filter(m=>m.d).length;
+  const msPct = (done / p.milestones.length) * 100;
+  const repCount = reportsFor(p.id).length;
+  const repPct = Math.min(100, repCount * 25);
+  if(msPct >= 100) return 100;
+  return Math.round(msPct * 0.6 + repPct * 0.4);
+}
+function progressBreakdown(p){
+  const done = p.milestones.filter(m=>m.d).length;
+  const msPct = Math.round((done / p.milestones.length) * 100);
+  const repCount = reportsFor(p.id).length;
+  const repPct = Math.min(100, repCount * 25);
+  return { done, total:p.milestones.length, msPct, repCount, repPct, value: autoProgress(p) };
+}
+function projStatus(p){ const pr = autoProgress(p); if(pr >= 100) return 'done'; if(pr > 0) return 'active'; return 'plan'; }
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function quickLogin(role){ const acc = ACCOUNTS[role]; $('loginEmail').value = acc.email; $('loginPassword').value = 'demo-access'; login(role); }
+function handleLogin(e){
+  e.preventDefault();
+  const email = $('loginEmail').value.trim().toLowerCase();
+  const pass = $('loginPassword').value;
+  const match = Object.values(ACCOUNTS).find(a=>a.email.toLowerCase() === email);
+  if(!match){ toast('⚠️ No WorkTier account found for that email. Try a Quick Demo login.'); return; }
+  if(!pass){ toast('⚠️ Please enter a password (any value works in demo).'); return; }
+  login(match.role);
+}
+
+function login(role){
+  state.role = role;
+  $('loginScreen').classList.add('hidden');
+  $('app').classList.remove('hidden');
+
+  const isInternal = INTERNAL_ROLES.includes(role);
+  $('view-internal').classList.toggle('hidden', !isInternal);
+  $('view-admin').classList.toggle('hidden', role !== 'admin');
+  $('view-client').classList.toggle('hidden', role !== 'client');
+
+  const roleStaffMap = { sme:'stf1', accountant:'stf10', ceo:'stf11', hod:'stf5', hr:'stf6', techeng:'stf9' };
+  state.staffId = roleStaffMap[role] || 'stf1';
+  state.activeTab = 'readiness';
+  state.activeProject = 'p2';
+  state.ledgerFilter = 'all';
+
+  renderUserArea();
+
+  if(isInternal){
+    $('internalEyebrow').textContent = role === 'sme' ? 'SME Company Workspace — Staff View' : `${ACCOUNTS[role].roleLabel} Workspace`;
+    renderContextBar();
+    renderModuleBar();
+    activateTab('readiness');
+  }
+  if(role === 'admin') renderAdminTable();
+  if(role === 'client') renderClientGrid();
+
+  window.scrollTo({top:0,behavior:'auto'});
+  toast(`Welcome, ${ACCOUNTS[role].shortName}`);
+}
+
+function logout(){
+  closeDrawer(); closeModal();
+  const np = $('notifPanel'); if(np) np.classList.remove('open');
+  $('app').classList.add('hidden');
+  $('loginScreen').classList.remove('hidden');
+  $('loginPassword').value = '';
+  state.role = null;
+  window.scrollTo({top:0,behavior:'auto'});
+  toast('You have been signed out');
+}
+
+function renderUserArea(){
+  const acc = ACCOUNTS[state.role];
+  if(!acc){ $('userArea').innerHTML = ''; return; }
+  const isInternal = INTERNAL_ROLES.includes(state.role);
+  const badgeMap = {
+    sme:'<span class="mini-tier t3">● TIER 3</span>',
+    accountant:'<span class="mini-tier navy">FINANCE</span>',
+    ceo:'<span class="mini-tier t3">EXECUTIVE</span>',
+    hod:'<span class="mini-tier navy">APPROVALS</span>',
+    hr:'<span class="mini-tier navy">HR</span>',
+    techeng:'<span class="mini-tier wip">TECH OPS</span>',
+    admin:'<span class="mini-tier navy">PLATFORM</span>',
+    client:'<span class="mini-tier navy">DISCOVERY</span>'
+  };
+  const notifHTML = isInternal ? `
+    <div class="notif-wrap">
+      <button class="notif-btn" onclick="toggleNotif(event)" title="Notifications">
+        🔔<span class="nb-count hidden" id="notifCount">0</span>
+      </button>
+      <div class="notif-panel" id="notifPanel">
+        <div class="np-head"><span>Notifications</span><button class="np-mark" onclick="markAllRead()">Mark all read</button></div>
+        <div class="np-list" id="npList"></div>
+      </div>
+    </div>` : '';
+  $('userArea').innerHTML = `
+    ${notifHTML}
+    <div class="user-chip">
+      <div class="uc-avatar ${acc.avatarClass}">${acc.avatar}</div>
+      <div>
+        <div class="uc-name" title="${acc.name}">${acc.name}</div>
+        <div class="uc-role">${acc.roleLabel} ${badgeMap[state.role] || ''}</div>
+      </div>
+    </div>
+    <button class="btn signout" onclick="logout()">Sign Out</button>`;
+  if(isInternal) renderNotifCount();
+}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+function toggleNotif(e){
+  e.stopPropagation();
+  const panel = $('notifPanel');
+  if(!panel) return;
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open')) renderNotifList();
+}
+document.addEventListener('click', (e)=>{
+  const panel = $('notifPanel');
+  if(panel && panel.classList.contains('open') && !e.target.closest('.notif-wrap')){
+    panel.classList.remove('open');
+  }
+});
+
+function renderNotifCount(){
+  const el = $('notifCount');
+  if(!el) return;
+  const unread = NOTIFICATIONS.filter(n=>n.staffId === state.staffId && !n.read).length;
+  if(unread > 0){ el.textContent = unread; el.classList.remove('hidden'); }
+  else el.classList.add('hidden');
+}
+
+function renderNotifList(){
+  const el = $('npList');
+  if(!el) return;
+  const mine = NOTIFICATIONS.filter(n=>n.staffId === state.staffId).sort((a,b)=> a.date < b.date ? 1 : -1);
+  if(!mine.length){ el.innerHTML = `<div class="np-empty">No notifications yet</div>`; return; }
+  const iconMap = { project:'🏗', review:'🔍', approval:'✅', claim:'🧾', reminder:'⏰' };
+  el.innerHTML = mine.map(n=>`
+    <div class="np-item ${n.read ? '' : 'unread'}" onclick="markRead('${n.id}')">
+      <div class="np-ico">${iconMap[n.type] || '🔔'}</div>
+      <div class="np-body">
+        <div class="np-title">${n.title}</div>
+        <div class="np-text">${n.body}</div>
+        <div class="np-date">${fmtDate(n.date)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function markRead(id){
+  const n = NOTIFICATIONS.find(x=>x.id === id);
+  if(n) n.read = true;
+  renderNotifList();
+  renderNotifCount();
+}
+
+function markAllRead(){
+  NOTIFICATIONS.forEach(n=>{ if(n.staffId === state.staffId) n.read = true; });
+  renderNotifList();
+  renderNotifCount();
+  toast('✓ All notifications marked as read');
+}
+
+function addNotification(staffId, title, body, type){
+  NOTIFICATIONS.unshift({
+    id:'N-' + Date.now() + '-' + staffId + Math.random().toString(36).slice(2,5),
+    staffId, title, body, date:DEMO_TODAY, read:false, type
+  });
+}
+
+/* ============================================================
+   MODULE BAR / TABS
+   ============================================================ */
+function renderModuleBar(){
+  const el = $('moduleBar');
+  if(!el) return;
+  const tabs = ROLE_TABS[state.role] || [];
+  el.innerHTML = tabs.map(t=>{
+    const count = getTabBadgeCount(t.id, state.role);
+    const badge = count > 0 ? `<span class="mt-count">${count}</span>` : '';
+    const wip = t.badge ? `<span class="mt-badge">${t.badge}</span>` : '';
+    const active = state.activeTab === t.id ? 'active' : '';
+    return `<button class="module-tab ${active}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}${wip}${badge}</button>`;
+  }).join('');
+}
+
+function getTabBadgeCount(tabId, role){
+  if(tabId === 'claims'){
+    if(role === 'hod' || role === 'ceo') return CLAIMS.filter(c=>c.status === 'Submitted').length;
+    if(role === 'accountant') return CLAIMS.filter(c=>c.status === 'Approved').length;
+  }
+  if(tabId === 'leave' && (role === 'hod' || role === 'ceo')) return LEAVES.filter(l=>l.status === 'Submitted').length;
+  if(tabId === 'leave' && role === 'hr') return LEAVES.filter(l=>l.status === 'Approved').length;
+  if(tabId === 'projects' && role === 'ceo') return PROJECT_REQUESTS.filter(p=>p.status === 'Pending CEO Approval').length;
+  if(tabId === 'reviews' && role === 'techeng') return PROJECT_REQUESTS.filter(p=>p.status === 'Pending Technical Review').length;
+  return 0;
+}
+
+function switchTab(tabId){
+  activateTab(tabId);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function activateTab(tabId){
+  state.activeTab = tabId;
+  document.querySelectorAll('#tabContent .tab-panel').forEach(p=>{
+    p.classList.toggle('hidden', p.dataset.panel !== tabId);
+  });
+  renderModuleBar();
+
+  if(tabId === 'readiness') renderReadiness();
+  else if(tabId === 'gantt') renderGantt();
+  else if(tabId === 'reports'){ renderReportFormOptions(); renderFeed(); }
+  else if(tabId === 'schedule') renderScheduleBody();
+  else if(tabId === 'claims') renderClaimsBody();
+  else if(tabId === 'leave') renderLeaveBody();
+  else if(tabId === 'attendance') renderAttendanceBody();
+  else if(tabId === 'finance'){
+    const badge = $('finRoleBadge');
+    if(badge) badge.textContent = state.role === 'ceo' ? 'Executive view' : 'Accountant view';
+    renderFinanceBlock();
+  }
+  else if(tabId === 'projects') renderProjectsBody();
+  else if(tabId === 'reviews') renderReviewsBody();
+  else if(tabId === 'access') renderAccessBody();
+}
+
+/* ============================================================
+   CONTEXT BAR
+   ============================================================ */
+function renderContextBar(){
+  const el = $('contextBar');
+  if(!el) return;
+  if(state.role === 'sme'){
+    const fieldStaff = STAFF.filter(s=>!s.special);
+    el.innerHTML = `<div class="acting-bar">
+      <span class="ab-label">Acting as</span>
+      <select class="acting-select" id="actingSelect" onchange="onStaffChange()">
+        ${fieldStaff.map(s=>`<option value="${s.id}" ${s.id===state.staffId?'selected':''}>${s.name} — ${s.role}</option>`).join('')}
+      </select>
+      <span class="badge ghost" style="font-size:10.4px">Demo: switch staff to test permissions</span>
+      <div class="perm-chips" id="actingChips"></div>
+    </div>`;
+    renderActingChips();
+  } else {
+    const staff = actingStaff();
+    el.innerHTML = `<div class="acting-bar">
+      <span class="ab-label">Signed in as</span>
+      <span class="acting-fixed">${staff.name} <small>${staff.role}</small></span>
+      <div class="perm-chips">${permsChipsHTML()}</div>
+    </div>`;
+  }
+}
+
+function renderActingChips(){
+  const el = $('actingChips');
+  if(!el) return;
+  const staff = actingStaff();
+  const chips = [];
+  if(staff.projects.length){
+    const codes = staff.projects.map(pid=>{ const p = PROJECTS.find(x=>x.id===pid); return p?p.code:pid; }).join(', ');
+    chips.push(`<span class="perm-chip good">Projects: ${codes}</span>`);
+  } else chips.push('<span class="perm-chip limit">No project assignment</span>');
+  chips.push('<span class="perm-chip limit">Own claims only</span>');
+  chips.push('<span class="perm-chip limit">Attendance: own check-in</span>');
+  el.innerHTML = chips.join('');
+}
+
+function permsChipsHTML(){
+  const p = getPerms();
+  const chips = [];
+  if(p.viewFinance) chips.push('<span class="perm-chip good">Finance view</span>');
+  if(p.processPayments) chips.push('<span class="perm-chip good">Payment processing</span>');
+  if(p.approveClaims) chips.push('<span class="perm-chip purple">Claim approvals</span>');
+  if(p.approveLeave) chips.push('<span class="perm-chip purple">Leave approvals</span>');
+  if(p.processLeave) chips.push('<span class="perm-chip pink">Leave admin (HR)</span>');
+  if(p.viewAttendanceLogs) chips.push('<span class="perm-chip pink">Attendance logs</span>');
+  if(p.createProjects) chips.push('<span class="perm-chip good">Create projects</span>');
+  if(p.approveProjects) chips.push('<span class="perm-chip good">CEO project approval</span>');
+  if(p.reviewProjects) chips.push('<span class="perm-chip good">Project technical review</span>');
+  if(p.manageAccess) chips.push('<span class="perm-chip limit">Staff access (WIP)</span>');
+  if(!chips.length) chips.push('<span class="perm-chip limit">Staff-level access</span>');
+  return chips.join('');
+}
+
+function onStaffChange(){
+  state.staffId = $('actingSelect').value;
+  const staff = actingStaff();
+  if(!staff.projects.includes(state.activeProject)) state.activeProject = staff.projects[0] || null;
+  renderActingChips();
+  renderNotifCount();
+  if(state.activeTab === 'gantt') renderGantt();
+  if(state.activeTab === 'reports'){ renderReportFormOptions(); renderFeed(); }
+  if(state.activeTab === 'claims') renderClaimsBody();
+  if(state.activeTab === 'leave') renderLeaveBody();
+  if(state.activeTab === 'attendance') renderAttendanceBody();
+  toast(`Acting as ${staff.name} — ${staff.role}`);
+}
+
+/* ============================================================
+   READINESS
+   ============================================================ */
+function renderReadiness(){
+  const scores = { digital:88, track:92, esg:85, workforce:90 };
+  const overall = Math.round((scores.digital + scores.track + scores.esg + scores.workforce) / 4);
+  const C = 2 * Math.PI * 56;
+  const ring = $('ringFill');
+  if(!ring) return;
+  ring.style.strokeDashoffset = C;
+  let n = 0;
+  const counter = setInterval(()=>{
+    n += Math.ceil((overall - n) / 6) || 1;
+    if(n >= overall){ n = overall; clearInterval(counter); }
+    if($('ringScore')) $('ringScore').textContent = n;
+  }, 22);
+  setTimeout(()=>{ ring.style.strokeDashoffset = C * (1 - overall/100); }, 60);
+
+  const items = [
+    ['Digital Readiness','digital','Project logs, Gantt, attendance, claims'],
+    ['Project Track Record','track','5 verified projects · client sign-offs'],
+    ['ESG & Compliance','esg','ISO 14001 · waste & carbon logs'],
+    ['Workforce & Financial','workforce','Digital HR · audited FY2024']
+  ];
+  if($('scoreList')) $('scoreList').innerHTML = items.map(([label,key,note])=>{
+    const v = scores[key];
+    return `<div class="score-item">
+      <div class="score-top"><span>${label}</span><b style="color:${scoreColor(v)}">${v}</b></div>
+      <div class="bar"><i style="width:${v}%;background:${scoreColor(v)}"></i></div>
+      <div class="score-note">${note}</div>
+    </div>`;
+  }).join('');
+
+  const gaps = [
+    {type:'done', t:'Digital Readiness ≥ 80 achieved', s:'Site logs, Gantt & attendance fully digitalised'},
+    {type:'done', t:'Project Track Record ≥ 85 achieved', s:'5 verified projects with client sign-off'},
+    {type:'opt',  t:'Maintain ESG reporting cadence', s:'Monthly carbon + waste log to stay in Tier 3'},
+    {type:'opt',  t:'Upload FY2024 audited financials', s:'Unlocks "Nationwide Verified" badge renewal'}
+  ];
+  if($('gapPanel')) $('gapPanel').innerHTML = `
+    <h4>Path to Tier 3+ / Maintain</h4>
+    <div class="sub">${gaps.filter(g=>g.type!=='todo').length} item(s) tracked</div>
+    ${gaps.map(g=>`<div class="gap-item"><div class="gi-ico ${g.type}">${g.type==='done'?'✓':g.type==='todo'?'!':'→'}</div><div><b>${g.t}</b><span>${g.s}</span></div></div>`).join('')}`;
+}
+
+/* ============================================================
+   GANTT
+   ============================================================ */
+function renderGantt(){
+  const months = $('ganttMonths');
+  if(!months) return;
+  months.innerHTML = MONTHS.map(m=>`<div class="g-month">${m}</div>`).join('');
+  const staff = actingStaff();
+  if($('ganttRows')) $('ganttRows').innerHTML = PROJECTS.map(p=>{
+    const left = (p.start / 12) * 100;
+    const width = (p.dur / 12) * 100;
+    const status = projStatus(p);
+    const prg = autoProgress(p);
+    const assigned = staff.projects.includes(p.id);
+    const locked = !assigned ? 'locked' : '';
+    const gridLines = Array.from({length:11}, (_,i)=>`<div class="gline ${i%2?'odd':''}" style="left:${((i+1)/12)*100}%"></div>`).join('');
+    const markers = p.milestones.map((m,i)=>{
+      const pos = ((i + 0.5) / p.milestones.length) * 100;
+      return `<span class="gms ${m.d?'done':''}" style="left:${pos}%"></span>`;
+    }).join('');
+    return `<div class="gantt-row">
+      <div class="gantt-label">
+        <div class="g-name">${assigned ? '' : '🔒 '}${p.name}</div>
+        <div class="g-meta">${p.code} · ${p.team} · ${p.budget}</div>
+      </div>
+      <div class="gantt-track">
+        ${gridLines}
+        <div class="gbar st-${status} ${locked} ${p.id===state.activeProject?'sel':''}" style="left:${left}%;width:${width}%" data-project="${p.id}" data-assigned="${assigned}" title="${p.name} · ${prg}% auto-calculated${assigned?'':' · restricted'}">
+          <div class="gbar-fill" style="width:${prg}%"></div>
+          <span class="gbar-pct">${prg > 14 ? prg + '%' : ''}</span>
+          ${markers}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.gbar').forEach(bar=>{
+    bar.addEventListener('click', ()=>{ state.activeProject = bar.dataset.project; renderGantt(); });
+  });
+  renderProjectDetail();
+}
+
+function renderProjectDetail(){
+  const el = $('projDetail');
+  if(!el) return;
+  const staff = actingStaff();
+  if(!state.activeProject){
+    el.innerHTML = `<div class="proj-detail"><div class="restricted"><div class="r-ico">🔒</div><div><b>No project assigned</b><p>${staff.name} is not assigned to any project site. Full project details and site report uploads are restricted to assigned staff only.</p></div></div></div>`;
+    return;
+  }
+  const p = PROJECTS.find(x=>x.id === state.activeProject) || PROJECTS[0];
+  const assigned = staff.projects.includes(p.id);
+  if(!assigned){
+    el.innerHTML = `<div class="proj-detail"><div class="restricted"><div class="r-ico">🔒</div><div><b>Access restricted — ${p.code}</b><p>${staff.name} is not assigned to <b>${p.name}</b>. Project milestones, full reports and site uploads are visible only to staff assigned to this project.</p></div></div></div>`;
+    return;
+  }
+  const b = progressBreakdown(p);
+  const statusLabel = projStatus(p) === 'done' ? 'Completed' : projStatus(p) === 'active' ? 'Active' : 'Planned';
+  const statusCls = projStatus(p) === 'done' ? 'ok' : projStatus(p) === 'active' ? 'jsez' : 'warn';
+  el.innerHTML = `<div class="proj-detail">
+    <div class="proj-detail-head">
+      <div><h3>${p.name}</h3><div class="pd-meta">${p.code} · ${p.team} · Lead: ${p.lead} · Budget: ${p.budget}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge ${statusCls}">${statusLabel}</span>
+        <span class="badge ghost">${b.done}/${b.total} milestones</span>
+        <span class="badge ghost" style="color:${scoreColor(b.value)};border-color:${scoreColor(b.value)}44">⚙️ ${b.value}% auto</span>
+      </div>
+    </div>
+    <div class="ms-list">${p.milestones.map(m=>`<div class="ms"><div class="dot ${m.d?'done':'todo'}">${m.d?'✓':''}</div><span style="${m.d?'':'color:#94A3B8'}">${m.n}</span></div>`).join('')}</div>
+    <div class="calc-note">⚙️ <b>Auto-progress calculation:</b> milestones ${b.done}/${b.total} (${b.msPct}%) × 60% + site reports ${b.repCount} (${b.repPct}% activity) × 40% = <b>${b.value}%</b>. Staff cannot edit progress manually.</div>
+  </div>`;
+}
+
+/* ============================================================
+   SITE REPORTS
+   ============================================================ */
+function renderReportFormOptions(){
+  const staff = actingStaff();
+  const sel = $('rProject');
+  if(!sel) return;
+  if($('reportFormStaff')) $('reportFormStaff').textContent = `${staff.name} · ${staff.role.split('—')[0].trim()}`;
+  const allowed = PROJECTS.filter(p=>staff.projects.includes(p.id));
+  if(!allowed.length){
+    if($('reportFormWrap')) $('reportFormWrap').classList.add('hidden');
+    if($('reportFormLocked')) $('reportFormLocked').innerHTML = `<div class="restricted" style="margin-bottom:0"><div class="r-ico">🔒</div><div><b>Site report upload restricted</b><p>${staff.name} is not assigned to any project site. Only staff assigned to a project can upload site reports and photos for that project.</p></div></div>`;
+    return;
+  }
+  if($('reportFormWrap')) $('reportFormWrap').classList.remove('hidden');
+  if($('reportFormLocked')) $('reportFormLocked').innerHTML = '';
+  sel.innerHTML = allowed.map(p=>`<option value="${p.id}" ${p.id===state.activeProject?'selected':''}>${p.code} — ${p.name}</option>`).join('');
+  if(!allowed.some(p=>p.id === state.activeProject)) state.activeProject = allowed[0].id;
+  sel.value = state.activeProject;
+  if($('rDate')) $('rDate').value = new Date().toISOString().slice(0,10);
+  document.querySelectorAll('#checkList .check input').forEach(cb=>{
+    const sync = ()=> cb.closest('.check').classList.toggle('checked', cb.checked);
+    cb.removeEventListener('change', sync);
+    cb.addEventListener('change', sync);
+    sync();
+  });
+}
+
+const PHOTO_GRADIENTS = [
+  'linear-gradient(135deg,#0F2942,#1E4368)',
+  'linear-gradient(135deg,#0EA5A5,#10B981)',
+  'linear-gradient(135deg,#F59E0B,#FBBF24)',
+  'linear-gradient(135deg,#475569,#94A3B8)',
+  'linear-gradient(135deg,#0F2942,#10B981)'
+];
+function addPhoto(){
+  const strip = $('photoStrip');
+  if(!strip) return;
+  state.photoCount++;
+  const tile = document.createElement('div');
+  tile.className = 'photo-tile';
+  tile.style.background = PHOTO_GRADIENTS[state.photoCount % PHOTO_GRADIENTS.length];
+  tile.innerHTML = `<span>IMG_${4830 + state.photoCount}</span>`;
+  strip.insertBefore(tile, strip.lastElementChild);
+  toast('📷 Site photo attached to report draft');
+}
+
+function renderFeed(){
+  const feed = $('reportFeed');
+  if(!feed) return;
+  const staff = actingStaff();
+  if(!staff.projects.length){
+    if($('feedCount')) $('feedCount').textContent = 'restricted';
+    feed.innerHTML = `<div class="restricted" style="margin-bottom:0"><div class="r-ico">🔒</div><div><b>Project reports restricted</b><p>Only staff assigned to a project can view its full site reports. ${staff.name} has no project assignment.</p></div></div>`;
+    return;
+  }
+  const visible = REPORTS.filter(r=>staff.projects.includes(r.projectId));
+  if($('feedCount')) $('feedCount').textContent = `${visible.length} report${visible.length !== 1 ? 's' : ''}`;
+  if(!visible.length){ feed.innerHTML = `<p class="muted" style="padding:18px 0">No reports submitted yet for your assigned projects.</p>`; return; }
+  feed.innerHTML = visible.map(r=>{
+    const p = PROJECTS.find(x=>x.id === r.projectId) || PROJECTS[0];
+    const okCount = r.checks.filter(c=>c.ok).length;
+    const prg = autoProgress(p);
+    return `<div class="report ${r.fresh?'new':''}">
+      <div class="report-head">
+        <div><h4>${p.code} — ${p.name}</h4>
+          <div class="report-sub"><span>📅 ${fmtDate(r.date)}</span><span>👤 ${r.supervisor}</span><span>🌤 ${r.weather}</span></div>
+        </div>
+        <span class="badge ${okCount === r.checks.length ? 'ok' : 'warn'}">${okCount}/${r.checks.length} checks</span>
+      </div>
+      <div class="report-notes">${r.notes}</div>
+      <div class="report-checks">${r.checks.map(c=>`<span class="rcheck ${c.ok?'ok':'no'}">${c.ok?'✓':'✕'} ${c.l}</span>`).join('')}</div>
+      ${r.photos.length ? `<div class="report-photos">${r.photos.map((ph,i)=>`<div class="pt photo-tile" style="background:${PHOTO_GRADIENTS[i%PHOTO_GRADIENTS.length]}"><span style="font-size:7.5px">${ph}</span></div>`).join('')}</div>` : ''}
+      <div class="report-foot"><span class="rID">AUTO-REPORT #${r.id}</span><span class="sync">⚙️ Progress auto-recalculated → ${prg}%</span></div>
+    </div>`;
+  }).join('');
+}
+
+function submitReport(e){
+  e.preventDefault();
+  const staff = actingStaff();
+  const projectId = $('rProject').value;
+  if(!staff.projects.includes(projectId)){ toast('🔒 You are not assigned to this project — upload denied'); return; }
+  const project = PROJECTS.find(p=>p.id === projectId);
+  const notes = $('rNotes').value.trim();
+  if(!notes){ toast('⚠️ Please enter progress notes before submitting'); return; }
+  const checks = [];
+  document.querySelectorAll('#checkList .check input').forEach(cb=>{ checks.push({l:cb.dataset.c, ok:cb.checked}); });
+  const photos = Array.from($('photoStrip').querySelectorAll('.photo-tile')).map(t=>t.textContent.trim());
+  const newId = 'SR-' + String(143 + REPORTS.length - 4).padStart(4,'0');
+  REPORTS.unshift({ id:newId.replace('SR-','0'), projectId, date:$('rDate').value||DEMO_TODAY, by:staff.name, supervisor:`${staff.name} (${staff.role})`, weather:$('rWeather').value, notes, checks, photos, fresh:true });
+  $('rNotes').value = '';
+  $('photoStrip').innerHTML = '<button type="button" class="photo-add" onclick="addPhoto()">＋</button>';
+  state.photoCount = 0;
+  renderFeed(); renderGantt(); renderReportFormOptions();
+  toast(`✅ Report #${newId} submitted — ${project.code} auto-progress recalculated to ${autoProgress(project)}%`);
+}
+
+function scrollToReport(){
+  const el = $('reportSection');
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+  setTimeout(()=>{ if($('rNotes') && !$('reportFormWrap').classList.contains('hidden')) $('rNotes').focus(); }, 500);
+}
+
+/* ============================================================
+   FLOW HELPERS
+   ============================================================ */
+function claimFlow(c){
+  const steps = c.timeline.map(t=>`<span class="flow-step ${t.tone||'done'}"><small>${t.label}</small>${fmtDateShort(t.date)}</span>`).join('<span class="flow-arrow">→</span>');
+  let tail = '';
+  if(c.status === 'Submitted') tail = '<span class="flow-arrow">→</span><span class="flow-step wait">Awaiting HOD / CEO</span>';
+  if(c.status === 'Approved') tail = '<span class="flow-arrow">→</span><span class="flow-step pend">Awaiting Accountant payment</span>';
+  return `<div class="flow">${steps}${tail}</div>`;
+}
+function leaveFlow(l){
+  const steps = l.timeline.map(t=>`<span class="flow-step ${t.tone||'done'}"><small>${t.label}</small>${fmtDateShort(t.date)}</span>`).join('<span class="flow-arrow">→</span>');
+  let tail = '';
+  if(l.status === 'Submitted') tail = '<span class="flow-arrow">→</span><span class="flow-step wait">Awaiting HOD / CEO</span>';
+  if(l.status === 'Approved') tail = '<span class="flow-arrow">→</span><span class="flow-step pend">Awaiting HR processing</span>';
+  return `<div class="flow">${steps}${tail}</div>`;
+}
+
+const CLAIM_STATUS = { Submitted:['warn','Awaiting approval'], Approved:['ok','Approved — awaiting payment'], Paid:['ok','Paid'], Rejected:['bad','Rejected'] };
+const LEAVE_STATUS = { Submitted:['warn','Awaiting approval'], Approved:['ok','Approved — awaiting HR'], Processed:['ok','Processed / Recorded'], Rejected:['bad','Rejected'] };
+
+/* ============================================================
+   CLAIM / LEAVE CARDS
+   ============================================================ */
+function claimCardHTML(c, actor){
+  const staff = staffById(c.staffId);
+  const [cls,label] = CLAIM_STATUS[c.status] || ['ghost', c.status];
+  let actions = '';
+  if(actor === 'HOD' || actor === 'CEO'){
+    if(c.status === 'Submitted') actions = `<button class="btn emerald sm" onclick="approveClaim('${c.id}','${actor}')">✔ Approve</button><button class="btn ghost sm" onclick="rejectClaim('${c.id}','${actor}')">✕ Reject</button>`;
+  } else if(actor === 'accountant'){
+    if(c.status === 'Approved') actions = `<button class="btn primary sm" onclick="openPayment('${c.id}')">💳 Mark Done Payment</button>`;
+  }
+  return `<div class="claim-card">
+    <div class="cc-head">
+      <div><div class="cc-amt">${rm2(c.amount)}</div><div class="cc-meta">${c.id} · ${staff.name} (${staff.role}) · ${c.category}</div></div>
+      <span class="badge ${cls}">${label}</span>
+    </div>
+    <div class="cc-desc">${c.desc}</div>
+    ${claimFlow(c)}
+    <div class="cc-foot"><span class="cc-file">🧾 ${c.receipt || 'receipt.pdf'}</span><div class="cc-actions">${actions || '<span class="muted" style="font-size:11px">No action required</span>'}</div></div>
+  </div>`;
+}
+
+function leaveCardHTML(l, actor){
+  const staff = staffById(l.staffId);
+  const [cls,label] = LEAVE_STATUS[l.status] || ['ghost', l.status];
+  let actions = '';
+  if(actor === 'HOD' || actor === 'CEO'){
+    if(l.status === 'Submitted') actions = `<button class="btn emerald sm" onclick="approveLeave('${l.id}','${actor}')">✔ Approve</button><button class="btn ghost sm" onclick="rejectLeave('${l.id}','${actor}')">✕ Reject</button>`;
+  } else if(actor === 'HR'){
+    if(l.status === 'Approved') actions = `<button class="btn primary sm" onclick="processLeave('${l.id}')">🗂 Process / Record</button>`;
+  }
+  return `<div class="claim-card">
+    <div class="cc-head">
+      <div><div class="cc-amt" style="font-size:14.5px">${l.type} · ${l.days} day${l.days>1?'s':''}</div><div class="cc-meta">${l.id} · ${staff.name} (${staff.role}) · ${fmtDate(l.from)} → ${fmtDate(l.to)}</div></div>
+      <span class="badge ${cls}">${label}</span>
+    </div>
+    <div class="cc-desc">${l.reason || '—'}</div>
+    ${leaveFlow(l)}
+    <div class="cc-foot"><span class="cc-file">📅 ${fmtDate(l.from)} – ${fmtDate(l.to)}</span><div class="cc-actions">${actions || '<span class="muted" style="font-size:11px">No action required</span>'}</div></div>
+  </div>`;
+}
+
+/* ============================================================
+   SCHEDULE BODY
+   ============================================================ */
+function renderScheduleBody(){
+  const el = $('scheduleBody');
+  if(!el) return;
+  const days = ['Mon 9','Tue 10','Wed 11','Thu 12','Fri 13','Sat 14'];
+  el.innerHTML = `<div style="overflow-x:auto"><table class="data">
+    <thead><tr><th>Team Member</th>${days.map(d=>`<th style="text-align:center">${d}</th>`).join('')}</tr></thead>
+    <tbody>${TEAM_SCHEDULE.map(m=>`<tr>
+      <td><div class="cell-name">${m.name}</div><div class="cell-role">${m.role}</div></td>
+      ${m.days.map(code=>`<td style="text-align:center"><span class="site-chip ${SITE_COLORS[code]||'sc-off'}">${code==='OFF'?'OFF':code}</span></td>`).join('')}
+    </tr>`).join('')}</tbody>
+  </table></div>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <span class="badge ghost">SKJ-2402 · JS-SEZ Data Centre</span>
+    <span class="badge ghost">SKJ-2403 · Sedenak Access Road</span>
+    <span class="badge ghost">SKJ-2405 · Pasir Gudang Retrofit</span>
+  </div>`;
+}
+
+/* ============================================================
+   CLAIMS BODY
+   ============================================================ */
+function renderClaimsBody(){
+  const el = $('claimsBody');
+  if(!el) return;
+  const staff = actingStaff();
+  const perms = getPerms();
+  const mine = CLAIMS.filter(c=>c.staffId === staff.id);
+
+  let html = `<div class="card">
+    <div class="card-head">
+      <h2><span class="ico">🧾</span> Submit a Claim</h2>
+      <span class="muted">Any staff can submit · own claims only</span>
+    </div>
+    <form onsubmit="submitClaim(event)">
+      <div class="field-row">
+        <div class="field"><label for="clDate">Claim Date</label><input type="date" id="clDate" value="${DEMO_TODAY}" required /></div>
+        <div class="field"><label for="clAmount">Amount (RM)</label><input type="number" id="clAmount" min="0" step="0.01" placeholder="0.00" required /></div>
+      </div>
+      <div class="field"><label for="clCat">Category</label>
+        <select id="clCat"><option>Site Transport</option><option>Site Meal Allowance</option><option>Client Meeting Travel</option><option>Safety Equipment</option><option>Tools &amp; Consumables</option><option>Outstation Lodging</option><option>Parking</option><option>Other</option></select>
+      </div>
+      <div class="field"><label for="clDesc">Description</label><textarea id="clDesc" placeholder="What was this claim for?" style="min-height:60px" required></textarea></div>
+      <div class="field"><label for="clReceipt">Proof / Receipt Upload</label><input type="file" id="clReceipt" accept="image/*,.pdf" /><div class="muted" style="font-size:10.8px;margin-top:4px">Demo: a sample receipt is attached automatically if none selected.</div></div>
+      <button class="btn primary sm">📎 Submit Claim</button>
+    </form>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="card-head"><h2><span class="ico">📋</span> My Claims</h2><span class="muted">${mine.length} claim(s) · other staff claims are private</span></div>
+    ${mine.length ? mine.map(c=>claimCardHTML(c, null)).join('') : '<p class="muted">No claims submitted yet.</p>'}
+  </div>`;
+
+  if(perms.processPayments){
+    const queue = CLAIMS.filter(c=>c.status === 'Approved');
+    const paid = CLAIMS.filter(c=>c.status === 'Paid');
+    html += `<div class="card">
+      <div class="card-head"><h2><span class="ico">💳</span> Payment Queue — Accountant</h2><span class="muted">Mark payment done and upload proof</span></div>
+      ${queue.length ? queue.map(c=>claimCardHTML(c, 'accountant')).join('') : '<p class="muted" style="padding:8px 0 14px">No approved claims awaiting payment.</p>'}
+      <div class="card-head" style="margin:18px 0 10px"><h2 style="font-size:13.5px"><span class="ico">✔</span> Recently Paid</h2><span class="muted">${paid.length} claim(s)</span></div>
+      ${paid.length ? paid.map(c=>claimCardHTML(c, null)).join('') : '<p class="muted">No paid claims yet.</p>'}
+    </div>`;
+  }
+
+  if(perms.approveClaims){
+    const all = CLAIMS.slice().sort((a,b)=>{ const o={Submitted:0,Approved:1,Paid:2,Rejected:3}; return o[a.status]-o[b.status]; });
+    html += `<div class="card">
+      <div class="card-head"><h2><span class="ico">✅</span> All Staff Claims — Approval</h2><span class="muted">Only HOD &amp; CEO can approve / reject · Accountant processes payment</span></div>
+      ${all.map(c=>claimCardHTML(c, state.role === 'ceo' ? 'CEO' : 'HOD')).join('')}
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+/* ============================================================
+   LEAVE BODY
+   ============================================================ */
+function leaveTypeClass(type){ if(/medical/i.test(type)) return 'medical'; if(/emergency/i.test(type)) return 'emergency'; return 'annual'; }
+
+function teamCalendarGridHTML(){
+  const firstDow = new Date(2025,5,1).getDay();
+  const totalDays = 30;
+  const todayNum = 16;
+  let cells = '';
+  for(let i=0;i<firstDow;i++) cells += `<div class="cal-day other"></div>`;
+  for(let d=1; d<=totalDays; d++){
+    const iso = `2025-06-${String(d).padStart(2,'0')}`;
+    const dayLeaves = LEAVES.filter(l=> l.status !== 'Rejected' && iso >= l.from && iso <= l.to);
+    const chips = dayLeaves.slice(0,2).map(l=>{
+      const s = staffById(l.staffId);
+      const cls = leaveTypeClass(l.type) + (l.status === 'Submitted' ? ' pending' : '');
+      return `<span class="cal-chip ${cls}" title="${s.name} · ${l.type} (${l.status})">${initials(s.name)} ${l.type.split(' ')[0]}</span>`;
+    }).join('');
+    const more = dayLeaves.length > 2 ? `<span class="cal-chip" style="background:#F1F5F9;color:#64748B">+${dayLeaves.length-2} more</span>` : '';
+    cells += `<div class="cal-day ${d === todayNum ? 'today' : ''}"><div class="cal-num">${d}</div>${chips}${more}</div>`;
+  }
+  return `<div class="cal-head">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div>${d}</div>`).join('')}</div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-legend">
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:rgba(16,185,129,.5);margin-right:5px"></i>Annual</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:rgba(248,113,113,.5);margin-right:5px"></i>Medical</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:rgba(245,158,11,.55);margin-right:5px"></i>Emergency</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;border:1px dashed #94A3B8;margin-right:5px"></i>Pending approval</span>
+    </div>`;
+}
+
+function renderLeaveBody(){
+  const el = $('leaveBody');
+  if(!el) return;
+  const staff = actingStaff();
+  const perms = getPerms();
+  const myLeaves = LEAVES.filter(l=>l.staffId === staff.id);
+
+  let html = `<div class="card">
+    <div class="card-head"><h2><span class="ico">📅</span> Team Availability Calendar — June 2025</h2><span class="badge ghost">Visible to all staff</span></div>
+    ${teamCalendarGridHTML()}
+  </div>`;
+
+  html += `<div class="card">
+    <div class="card-head"><h2><span class="ico">✍️</span> Apply for Leave</h2></div>
+    <form onsubmit="submitLeave(event)">
+      <div class="field-row">
+        <div class="field"><label for="lvType">Leave Type</label>
+          <select id="lvType"><option>Annual Leave</option><option>Medical Leave</option><option>Emergency Leave</option><option>Unpaid Leave</option></select>
+        </div>
+        <div class="field"><label for="lvDays">Days</label><input type="number" id="lvDays" min="1" value="1" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="lvFrom">From</label><input type="date" id="lvFrom" value="${DEMO_TODAY}" required /></div>
+        <div class="field"><label for="lvTo">To</label><input type="date" id="lvTo" value="${DEMO_TODAY}" required /></div>
+      </div>
+      <div class="field"><label for="lvReason">Reason</label><textarea id="lvReason" placeholder="Brief reason for leave…" style="min-height:52px"></textarea></div>
+      <button class="btn primary sm">📅 Submit Leave Application</button>
+    </form>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="card-head"><h2><span class="ico">🧾</span> My Leave Requests</h2><span class="muted">${myLeaves.length} request(s)</span></div>
+    ${myLeaves.length ? myLeaves.map(l=>leaveCardHTML(l, null)).join('') : '<p class="muted">No leave requests yet.</p>'}
+  </div>`;
+
+  if(perms.approveLeave){
+    const all = LEAVES.slice().sort((a,b)=>{ const o={Submitted:0,Approved:1,Processed:2,Rejected:3}; return o[a.status]-o[b.status]; });
+    html += `<div class="card">
+      <div class="card-head"><h2><span class="ico">✅</span> All Staff Leave Requests — Approval</h2><span class="muted">Only HOD &amp; CEO can approve / reject</span></div>
+      ${all.map(l=>leaveCardHTML(l, state.role === 'ceo' ? 'CEO' : 'HOD')).join('')}
+    </div>`;
+  }
+  if(perms.processLeave){
+    const approved = LEAVES.filter(l=> l.status === 'Approved' || l.status === 'Processed');
+    html += `<div class="card">
+      <div class="card-head"><h2><span class="ico">🗂</span> Leave Administration — HR Processing</h2><span class="muted">HR records approved leave. HR cannot approve or reject.</span></div>
+      ${approved.length ? approved.map(l=>leaveCardHTML(l, 'HR')).join('') : '<p class="muted">No approved leave awaiting processing.</p>'}
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ============================================================
+   ATTENDANCE BODY
+   ============================================================ */
+function siteForStaff(staff){
+  if(!staff.projects.length) return 'Head Office — Johor Bahru';
+  const map = { p1:'JB Industrial Park — Phase 2', p2:'JS-SEZ Data Centre (Nusajaya)', p3:'Sedenak Tech Park Access Road', p4:'Pasir Gudang Warehouse Retrofit', p5:'Kulai Sub-Station Civil Works' };
+  return map[staff.projects[0]] || 'Head Office — Johor Bahru';
+}
+
+function attendanceLogHTML(){
+  const rows = ATTENDANCE_LOG.slice().sort((a,b)=> (a.date < b.date ? 1 : -1));
+  return `<div style="overflow-x:auto"><table class="data">
+    <thead><tr><th>Staff</th><th>Date</th><th>Site</th><th>Check-In</th><th>Check-Out</th><th>Face ID</th><th>Location</th><th></th></tr></thead>
+    <tbody>${rows.map(a=>{
+      const s = staffById(a.staffId);
+      return `<tr>
+        <td><div class="cell-name">${s.name}</div><div class="cell-role">${s.role}</div></td>
+        <td>${fmtDate(a.date)}</td><td>${a.site}</td><td>${a.inT}</td><td>${a.outT}</td>
+        <td><span class="badge ok" style="font-size:10px">✔ Face</span></td>
+        <td style="font-size:11px;color:var(--slate)">${a.loc}</td>
+        <td><button class="btn ghost sm" onclick="openAttProof('${a.id}')">View proof</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderAttendanceBody(){
+  const el = $('attendanceBody');
+  if(!el) return;
+  const staff = actingStaff();
+  const perms = getPerms();
+  const mine = ATTENDANCE_LOG.find(a=>a.staffId === staff.id && a.date === DEMO_TODAY);
+
+  let html = `<div class="card">
+    <div class="card-head">
+      <h2><span class="ico">🕐</span> My Attendance — ${fmtDate(DEMO_TODAY)}</h2>
+      <span class="badge ghost">Face ID + GPS verified</span>
+    </div>
+    <div class="mini-card" style="margin-bottom:0">
+      <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+        <div>
+          <div style="font-weight:750;color:var(--navy);font-size:13.2px">${staff.name}</div>
+          <div class="muted" style="margin-top:3px">${staff.role} · ${siteForStaff(staff)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn emerald sm" onclick="openFaceScan('in')">😊 Face ID Check-In</button>
+          <button class="btn ghost sm" onclick="openFaceScan('out')">Check-Out</button>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        ${mine
+          ? `<span class="badge ok">✔ Checked in ${mine.inT}</span><span class="badge ${mine.outT==='—'?'ghost':'ok'}">${mine.outT==='—'?'Not checked out':'✔ Checked out '+mine.outT}</span><span class="badge jsez">📍 GPS verified</span><span class="badge jsez">🧑‍💼 Face ID verified</span>`
+          : `<span class="badge warn">Not checked in yet today</span>`}
+      </div>
+    </div>
+  </div>`;
+
+  if(perms.viewAttendanceLogs){
+    html += `<div class="card">
+      <div class="card-head"><h2><span class="ico">📋</span> Company Attendance Logs</h2><span class="muted">HR &amp; CEO visibility · Face ID + GPS verified</span></div>
+      ${attendanceLogHTML()}
+    </div>`;
+  } else {
+    html += `<div class="card">
+      <div class="restricted" style="margin-bottom:0"><div class="r-ico">🔒</div><div><b>Attendance logs restricted</b><p>Only HR and the CEO can view company-wide attendance records. You can still perform your own Face ID + GPS check-in / check-out above.</p></div></div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ============================================================
+   CLAIM / LEAVE ACTIONS
+   ============================================================ */
+function nextClaimId(){ const nums = CLAIMS.map(c=>parseInt(c.id.replace('C-',''),10)).filter(n=>!isNaN(n)); return 'C-' + (Math.max(...nums, 1049) + 1); }
+function nextLeaveId(){ const nums = LEAVES.map(l=>parseInt(l.id.replace('L-',''),10)).filter(n=>!isNaN(n)); return 'L-' + (Math.max(...nums, 306) + 1); }
+
+function submitClaim(e){
+  e.preventDefault();
+  const staff = actingStaff();
+  const amount = parseFloat($('clAmount').value);
+  const desc = $('clDesc').value.trim();
+  if(!amount || amount <= 0){ toast('⚠️ Enter a valid claim amount'); return; }
+  if(!desc){ toast('⚠️ Enter a claim description'); return; }
+  const fileInput = $('clReceipt');
+  const receipt = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'receipt_sample.pdf';
+  const id = nextClaimId();
+  CLAIMS.unshift({ id, staffId:staff.id, date:$('clDate').value, amount, category:$('clCat').value, desc, receipt, status:'Submitted', timeline:[{label:'Submitted', date:$('clDate').value, tone:'done'}] });
+  renderClaimsBody();
+  renderModuleBar();
+  toast(`📎 Claim ${id} submitted — awaiting HOD / CEO approval`);
+}
+
+function approveClaim(id, actor){
+  const c = CLAIMS.find(x=>x.id === id); if(!c) return;
+  c.status = 'Approved'; c.timeline.push({label:`Approved by ${actor}`, date:DEMO_TODAY, tone:'done'});
+  toast(`✅ Claim ${id} approved by ${actor}`); refreshAfterChange();
+}
+function rejectClaim(id, actor){
+  const c = CLAIMS.find(x=>x.id === id); if(!c) return;
+  c.status = 'Rejected'; c.timeline.push({label:`Rejected by ${actor}`, date:DEMO_TODAY, tone:'rej'});
+  toast(`✕ Claim ${id} rejected by ${actor}`); refreshAfterChange();
+}
+function submitLeave(e){
+  e.preventDefault();
+  const staff = actingStaff();
+  const from = $('lvFrom').value, to = $('lvTo').value;
+  if(!from || !to){ toast('⚠️ Select leave dates'); return; }
+  if(to < from){ toast('⚠️ End date cannot be before start date'); return; }
+  const id = nextLeaveId();
+  LEAVES.unshift({ id, staffId:staff.id, type:$('lvType').value, from, to, days:parseInt($('lvDays').value,10)||1, reason:$('lvReason').value.trim()||'—', status:'Submitted', timeline:[{label:'Submitted', date:DEMO_TODAY, tone:'done'}] });
+  renderLeaveBody();
+  renderModuleBar();
+  toast(`📅 Leave ${id} submitted — awaiting HOD / CEO approval`);
+}
+function approveLeave(id, actor){
+  const l = LEAVES.find(x=>x.id === id); if(!l) return;
+  l.status = 'Approved'; l.timeline.push({label:`Approved by ${actor}`, date:DEMO_TODAY, tone:'done'});
+  toast(`✅ Leave ${id} approved by ${actor}`); refreshAfterChange();
+}
+function rejectLeave(id, actor){
+  const l = LEAVES.find(x=>x.id === id); if(!l) return;
+  l.status = 'Rejected'; l.timeline.push({label:`Rejected by ${actor}`, date:DEMO_TODAY, tone:'rej'});
+  toast(`✕ Leave ${id} rejected by ${actor}`); refreshAfterChange();
+}
+function processLeave(id){
+  const l = LEAVES.find(x=>x.id === id); if(!l) return;
+  l.status = 'Processed'; l.timeline.push({label:'Processed by HR', date:DEMO_TODAY, tone:'done'});
+  toast(`🗂 Leave ${id} processed & recorded by HR`); refreshAfterChange();
+}
+
+function refreshAfterChange(){
+  if(!INTERNAL_ROLES.includes(state.role)) return;
+  if(state.activeTab === 'claims') renderClaimsBody();
+  if(state.activeTab === 'leave') renderLeaveBody();
+  if(state.activeTab === 'attendance') renderAttendanceBody();
+  if(state.activeTab === 'finance') renderFinanceBlock();
+  renderModuleBar();
+}
+
+/* ============================================================
+   FACE SCAN
+   ============================================================ */
+function openFaceScan(mode){
+  state.scanMode = mode;
+  const staff = actingStaff();
+  const site = siteForStaff(staff);
+  $('modalTitle').textContent = mode === 'in' ? 'Face ID + GPS Check-In' : 'Face ID + GPS Check-Out';
+  $('modalBody').innerHTML = `
+    <div class="scan-stage">
+      <div class="face-ring" id="faceRing"><div class="face-emoji">🙂</div></div>
+      <div class="scan-status" id="scanStatus">Scanning facial identity…</div>
+      <div class="scan-sub" id="scanSub">Please hold still and look at the camera</div>
+      <div class="scan-bar"><i id="scanBar" style="width:8%"></i></div>
+    </div>
+    <div id="geoArea"></div>`;
+  $('modalBackdrop').classList.add('open');
+  setTimeout(()=>{ if($('scanBar')) $('scanBar').style.width = '55%'; }, 250);
+  setTimeout(()=>{
+    if(!$('faceRing')) return;
+    $('faceRing').classList.add('ok');
+    $('faceRing').innerHTML = '<div class="face-emoji">✅</div>';
+    $('scanStatus').textContent = 'Face identity verified';
+    $('scanSub').textContent = `${staff.name} · ${staff.role}`;
+    if($('scanBar')) $('scanBar').style.width = '100%';
+    $('geoArea').innerHTML = `<div class="geo-box"><div class="geo-row"><span>Detecting GPS location…</span><b>—</b></div></div>`;
+  }, 1500);
+  setTimeout(()=>{
+    if(!$('geoArea')) return;
+    $('geoArea').innerHTML = `
+      <div class="geo-box">
+        <div class="geo-row"><span>Detected site</span><b>${site}</b></div>
+        <div class="geo-row"><span>GPS coordinates</span><b>1.4265° N, 103.6280° E</b></div>
+        <div class="geo-row"><span>Geofence match</span><b style="color:var(--emerald-d)">Within 45 m ✓</b></div>
+        <div class="geo-row"><span>Timestamp</span><b>${fmtDate(DEMO_TODAY)} · ${nowTime()}</b></div>
+      </div>
+      <button class="btn emerald full" style="margin-top:14px" onclick="confirmCheck('${mode}')">${mode === 'in' ? '✅ Confirm Check-In' : '✅ Confirm Check-Out'}</button>`;
+  }, 2700);
+}
+
+function confirmCheck(mode){
+  const staff = actingStaff();
+  const site = siteForStaff(staff);
+  const t = nowTime();
+  if(mode === 'in'){
+    ATTENDANCE_LOG.unshift({ id:'A-' + (902 + ATTENDANCE_LOG.length), staffId:staff.id, date:DEMO_TODAY, site, inT:t, outT:'—', face:'verified', loc:'1.4265° N, 103.6280° E · within 45 m geofence' });
+    toast(`✅ Check-in recorded ${t} · Face ID + GPS verified`);
+  } else {
+    const open = ATTENDANCE_LOG.find(a=> a.staffId === staff.id && a.date === DEMO_TODAY && a.outT === '—');
+    if(open){ open.outT = t; toast(`✅ Check-out recorded ${t} · Face ID + GPS verified`); }
+    else toast('⚠️ No open check-in found for today');
+  }
+  closeModal();
+  if(state.activeTab === 'attendance') renderAttendanceBody();
+}
+
+function openAttProof(id){
+  const a = ATTENDANCE_LOG.find(x=>x.id === id);
+  if(!a) return;
+  const s = staffById(a.staffId);
+  $('modalTitle').textContent = 'Attendance Proof — ' + a.id;
+  $('modalBody').innerHTML = `
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+      <div class="face-ring ok" style="width:96px;height:96px;margin:0"><div class="face-emoji" style="font-size:40px">🙂</div></div>
+      <div>
+        <div style="font-size:14.5px;font-weight:800;color:var(--navy)">${s.name}</div>
+        <div class="muted">${s.role}</div>
+        <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge ok">✔ Face ID match 99.2%</span><span class="badge jsez">📍 Geofence verified</span></div>
+      </div>
+    </div>
+    <div class="geo-box">
+      <div class="geo-row"><span>Date</span><b>${fmtDate(a.date)}</b></div>
+      <div class="geo-row"><span>Site</span><b>${a.site}</b></div>
+      <div class="geo-row"><span>Check-In</span><b>${a.inT}</b></div>
+      <div class="geo-row"><span>Check-Out</span><b>${a.outT}</b></div>
+      <div class="geo-row"><span>GPS location</span><b>${a.loc}</b></div>
+      <div class="geo-row"><span>Verification</span><b style="color:var(--emerald-d)">Face ID + GPS verified</b></div>
+    </div>`;
+  $('modalBackdrop').classList.add('open');
+}
+
+/* ============================================================
+   FINANCE
+   ============================================================ */
+function renderFinanceBlock(){
+  if(!$('finKpis')) return;
+  const inTotal = LEDGER.filter(l=>l.type === 'in').reduce((s,l)=>s + l.amount, 0);
+  const outTotal = LEDGER.filter(l=>l.type === 'out').reduce((s,l)=>s + l.amount, 0);
+  const net = inTotal - outTotal;
+  const assets = ASSETS.cash + ASSETS.equipment + ASSETS.receivables;
+
+  $('finKpis').innerHTML = `<div class="kpi-grid">
+    <div class="kpi em"><div class="k-label">Total Company Assets</div><div class="k-val">${compact(assets)}</div><div class="k-sub">Cash ${compact(ASSETS.cash)} · Equipment ${compact(ASSETS.equipment)} · Receivables ${compact(ASSETS.receivables)}</div></div>
+    <div class="kpi"><div class="k-label">Cash In — June 2025</div><div class="k-val" style="color:var(--emerald-d)">${compact(inTotal)}</div><div class="k-sub">${LEDGER.filter(l=>l.type === 'in').length} client progress payments received</div></div>
+    <div class="kpi co"><div class="k-label">Cash Out (Pengeluaran)</div><div class="k-val" style="color:var(--coral-d)">${compact(outTotal)}</div><div class="k-sub">${LEDGER.filter(l=>l.type === 'out').length} outgoing transactions</div></div>
+    <div class="kpi ${net >= 0 ? 'em' : 'am'}"><div class="k-label">Net Cashflow</div><div class="k-val" style="color:${net >= 0 ? 'var(--emerald-d)' : 'var(--amber-d)'}">${net >= 0 ? '+' : ''}${compact(net)}</div><div class="k-sub">Cash in minus cash out</div></div>
+  </div>`;
+
+  const outByCat = {};
+  LEDGER.filter(l=>l.type === 'out').forEach(l=>{ outByCat[l.category] = (outByCat[l.category] || 0) + l.amount; });
+  const expSegs = Object.entries(outByCat).map(([k,v])=>({label:k, value:v, color:CAT_COLORS[k] || '#94A3B8'})).sort((a,b)=>b.value - a.value);
+  if($('finExp')) $('finExp').innerHTML = donutBlock(expSegs, 'Total Out');
+
+  const inByProject = {};
+  LEDGER.filter(l=>l.type === 'in').forEach(l=>{ inByProject[l.project] = (inByProject[l.project] || 0) + l.amount; });
+  const incSegs = Object.entries(inByProject).map(([k,v],i)=>({label:k, value:v, color:INC_PALETTE[i % INC_PALETTE.length]})).sort((a,b)=>b.value - a.value);
+  if($('finInc')) $('finInc').innerHTML = donutBlock(incSegs, 'Total In');
+
+  const cats = ['all','Payroll','Claims','Operations/Site','Assets/Other','Client Income'];
+  if($('finLedgerFilter')) $('finLedgerFilter').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <select class="pill" onchange="setLedgerFilter(this.value)">
+      ${cats.map(c=>`<option value="${c}" ${state.ledgerFilter === c ? 'selected' : ''}>${c === 'all' ? 'All categories' : c}</option>`).join('')}
+    </select>
+    ${state.ledgerFilter !== 'all' ? `<button class="btn ghost sm" onclick="setLedgerFilter('all')">✕ Clear</button>` : ''}
+  </div>`;
+
+  if($('finLedger')) $('finLedger').innerHTML = ledgerTableHTML();
+}
+
+function donutBlock(segs, centerLabel){
+  const total = segs.reduce((s,x)=>s + x.value, 0);
+  const C = 2 * Math.PI * 54;
+  let off = 0;
+  const circles = segs.map(s=>{
+    const len = total ? (s.value / total) * C : 0;
+    const c = `<circle cx="70" cy="70" r="54" fill="none" stroke="${s.color}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"><title>${s.label}: ${rm(s.value)}</title></circle>`;
+    off += len;
+    return c;
+  }).join('');
+  const legend = segs.map(s=>{
+    const pct = total ? ((s.value / total) * 100).toFixed(1) : '0.0';
+    return `<div class="dl-row" onclick="filterLedgerByCat('${esc(s.label)}')">
+      <span class="dl-dot" style="background:${s.color}"></span>
+      <span class="dl-name">${s.label}</span>
+      <span class="dl-val">${rm(s.value)}</span>
+      <span class="dl-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+  return `<div class="donut-card">
+    <div class="donut"><svg width="168" height="168" viewBox="0 0 140 140">${circles}</svg>
+      <div class="donut-mid"><b>${compact(total)}</b><span>${centerLabel}</span></div>
+    </div>
+    <div class="donut-legend">${legend}</div>
+  </div>`;
+}
+
+function ledgerTableHTML(){
+  let rows = LEDGER.slice().sort((a,b)=> a.date < b.date ? 1 : -1);
+  if(state.ledgerFilter !== 'all') rows = rows.filter(r=>r.category === state.ledgerFilter);
+  if(!rows.length) return `<p class="muted" style="padding:14px 0">No ledger entries for this category.</p>`;
+  return `<div style="overflow-x:auto"><table class="data">
+    <thead><tr><th>Date</th><th>Description</th><th>Payee / To</th><th>Linked To</th><th>Category</th><th style="text-align:right">Amount</th></tr></thead>
+    <tbody>${rows.map(l=>`<tr>
+      <td style="white-space:nowrap">${fmtDate(l.date)}</td>
+      <td><div class="cell-name">${l.desc}</div></td>
+      <td>${l.payee}</td>
+      <td><span class="badge ${l.link === 'Payroll' ? 'jsez' : l.link === 'Claim' ? 'warn' : l.type === 'in' ? 'ok' : 'ghost'}" style="font-size:10px">${l.link}</span></td>
+      <td>${l.category}</td>
+      <td style="text-align:right" class="ledger-amt ${l.type}">${l.type === 'in' ? '+' : '−'} ${rm(l.amount)}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function filterLedgerByCat(cat){ state.ledgerFilter = (state.ledgerFilter === cat) ? 'all' : cat; renderFinanceBlock(); }
+function setLedgerFilter(v){ state.ledgerFilter = v; renderFinanceBlock(); }
+
+/* ============================================================
+   ACCOUNTANT — PAYMENT MODAL
+   ============================================================ */
+function openPayment(id){
+  const c = CLAIMS.find(x=>x.id === id);
+  if(!c) return;
+  const staff = staffById(c.staffId);
+  state.payProof = null;
+  $('modalTitle').textContent = 'Mark Claim as Paid — ' + c.id;
+  $('modalBody').innerHTML = `
+    <div class="drow"><span>Claim</span><b>${c.id} · ${staff.name}</b></div>
+    <div class="drow"><span>Category</span><b>${c.category}</b></div>
+    <div class="drow"><span>Amount</span><b>${rm2(c.amount)}</b></div>
+    <div class="field" style="margin-top:16px"><label for="payDate">Payment Date</label><input type="date" id="payDate" value="${DEMO_TODAY}" /></div>
+    <div class="field"><label>Proof of Payment</label>
+      <div class="upload-box" onclick="attachPayProof()"><div class="u-ico">🧾</div><b id="payProofName">Click to upload payment slip</b><span>PDF / JPG · simulated in demo</span></div>
+    </div>
+    <button class="btn primary full" onclick="confirmPayment('${c.id}')">💳 Confirm Payment Done</button>
+    <p class="muted" style="font-size:11px;margin-top:10px;text-align:center">Accountant records payment only — approval is by HOD / CEO.</p>`;
+  $('modalBackdrop').classList.add('open');
+}
+function attachPayProof(){ state.payProof = 'payment_slip_' + Date.now().toString().slice(-5) + '.pdf'; const el = $('payProofName'); if(el) el.textContent = '✔ ' + state.payProof; }
+function confirmPayment(id){
+  const c = CLAIMS.find(x=>x.id === id); if(!c) return;
+  const date = $('payDate').value || DEMO_TODAY;
+  const proof = state.payProof || 'payment_slip.pdf';
+  c.status = 'Paid'; c.paymentDate = date; c.paymentProof = proof;
+  c.timeline.push({label:'Paid by Accountant', date, tone:'done'});
+  const staff = staffById(c.staffId);
+  LEDGER.push({ id:'L-' + (100 + LEDGER.length), date, type:'out', category:'Claims', project:'—', desc:`Claim payout — ${c.id} (${staff.name})`, payee:staff.name, link:'Claim', amount:c.amount });
+  addNotification(c.staffId, 'Claim paid', `Your claim ${c.id} (${rm2(c.amount)}) has been paid by the Accountant.`, 'claim');
+  closeModal();
+  refreshAfterChange();
+  toast(`✅ ${c.id} marked as Paid · proof ${proof} uploaded`);
+}
+
+/* ============================================================
+   PROJECTS TAB (HOD / CEO)
+   ============================================================ */
+function renderStaffPicker(){
+  const el = $('npStaffPicker');
+  if(!el) return;
+  const fieldStaff = STAFF.filter(s=>!s.special);
+  el.innerHTML = fieldStaff.map(s=>`
+    <label class="staff-pick" data-id="${s.id}">
+      <input type="checkbox" value="${s.id}" onchange="toggleStaffPick(this)" />
+      <div><b>${s.name}</b><small>${s.role}</small></div>
+    </label>`).join('');
+}
+function toggleStaffPick(cb){ cb.closest('.staff-pick').classList.toggle('checked', cb.checked); }
+
+function handleDocUpload(e){
+  const files = Array.from(e.target.files || []);
+  if(!files.length) return;
+  state.npDocs = files.map(f=>({name:f.name, size:formatSize(f.size)}));
+  renderNpDocList();
+}
+function renderNpDocList(){
+  const el = $('npDocList');
+  if(!el) return;
+  if(!state.npDocs || !state.npDocs.length){ el.innerHTML = ''; return; }
+  el.innerHTML = state.npDocs.map(d=>`<div class="doc-item"><span>📄</span><span>${d.name}</span><span class="muted">${d.size}</span></div>`).join('');
+}
+
+function projectRequestCardHTML(pr, actor){
+  const submitter = staffById(pr.submittedBy);
+  const statusMap = {
+    'Pending Technical Review': ['warn', '⏳ Pending Technical Review'],
+    'Pending CEO Approval': ['warn', '⏳ Pending CEO Approval'],
+    'Approved': ['ok', '✓ Approved'],
+    'Rejected': ['bad', '✕ Rejected']
+  };
+  const [cls, label] = statusMap[pr.status] || ['ghost', pr.status];
+
+  let actions = '';
+  if(actor === 'ceo' && pr.status === 'Pending CEO Approval'){
+    actions = `<button class="btn emerald sm" onclick="ceoApproveProject('${pr.id}')">✔ Approve</button><button class="btn ghost sm" onclick="ceoRejectProject('${pr.id}')">✕ Reject</button>`;
+  } else if(actor === 'techeng' && pr.status === 'Pending Technical Review'){
+    actions = `<button class="btn emerald sm" onclick="techReviewPass('${pr.id}')">✔ Technical Review Passed</button><button class="btn ghost sm" onclick="techReviewReject('${pr.id}')">✕ Reject</button>`;
+  }
+
+  const assignedNames = pr.assignedStaff.map(sid=>staffById(sid).name).join(', ');
+
+  let tail = '';
+  if(pr.status === 'Pending Technical Review') tail = '<span class="flow-arrow">→</span><span class="flow-step wait">Awaiting TechEng</span>';
+  if(pr.status === 'Pending CEO Approval') tail = '<span class="flow-arrow">→</span><span class="flow-step wait">Awaiting CEO</span>';
+
+  return `<div class="claim-card">
+    <div class="cc-head">
+      <div>
+        <div class="cc-amt" style="font-size:14.5px">${pr.code} · ${pr.name}</div>
+        <div class="cc-meta">Submitted by ${submitter.name} (${submitter.role.split('—')[0].trim()}) · ${fmtDate(pr.submittedDate)} · ${pr.budget}</div>
+      </div>
+      <span class="badge ${cls}">${label}</span>
+    </div>
+    <div class="cc-desc">${pr.description}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="badge ghost" style="font-size:10.4px">📎 ${pr.documents.length} document(s)</span>
+      <span class="badge ghost" style="font-size:10.4px">👥 ${pr.assignedStaff.length} assigned</span>
+      <span class="badge ghost" style="font-size:10.4px">📅 ${pr.duration} months</span>
+    </div>
+    <div class="flow">${pr.timeline.map(t=>`<span class="flow-step ${t.tone||'done'}"><small>${t.label}</small>${fmtDateShort(t.date)}</span>`).join('<span class="flow-arrow">→</span>')}${tail}</div>
+    ${pr.technicalNotes ? `<div class="muted" style="font-size:11.4px;margin-top:10px;padding:7px 10px;background:#F8FAFC;border-radius:7px"><b>TechEng notes:</b> ${pr.technicalNotes}</div>` : ''}
+    <div class="cc-foot">
+      <span class="cc-file">👥 ${assignedNames}</span>
+      <div class="cc-actions">${actions || '<span class="muted" style="font-size:11px">No action required</span>'}</div>
+    </div>
+  </div>`;
+}
+
+function renderProjectsBody(){
+  const el = $('projectsBody');
+  if(!el) return;
+  const actor = state.role === 'ceo' ? 'ceo' : 'hod';
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2><span class="ico">🏗</span> Create New Project</h2>
+        <span class="badge ghost">Submit → TechEng review → CEO approval → Staff notified</span>
+      </div>
+      <div class="workflow-steps">
+        <span class="ws active">1. Submit Project</span>
+        <span class="ws">2. Technical Review</span>
+        <span class="ws">3. CEO Approval</span>
+        <span class="ws">4. Staff Notified</span>
+      </div>
+      <form onsubmit="submitNewProject(event)">
+        <div class="field-row">
+          <div class="field"><label for="npName">Project Name</label><input type="text" id="npName" required placeholder="e.g. Iskandar Puteri Logistics Hub" /></div>
+          <div class="field"><label for="npCode">Project Code</label><input type="text" id="npCode" placeholder="Auto-generated if empty" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="npBudget">Budget</label><input type="text" id="npBudget" placeholder="e.g. RM 9.2M" /></div>
+          <div class="field"><label for="npDuration">Duration (months)</label><input type="number" id="npDuration" min="1" max="12" value="3" /></div>
+        </div>
+        <div class="field"><label for="npDesc">Scope / Description</label><textarea id="npDesc" placeholder="Describe the project scope of works…"></textarea></div>
+        <div class="field"><label for="npMilestones">Milestones (comma-separated)</label><input type="text" id="npMilestones" placeholder="e.g. Site mobilisation, Earthworks, Foundation, Handover" /></div>
+        <div class="field">
+          <label>Required Documents</label>
+          <label class="upload-box" for="npDocInput">
+            <div class="u-ico">📎</div>
+            <b id="npDocLabel">Click to attach project documents</b>
+            <span>PDF / XLSX / DWG · simulated in demo</span>
+            <input type="file" id="npDocInput" multiple style="display:none" onchange="handleDocUpload(event)" />
+          </label>
+          <div id="npDocList" style="margin-top:8px"></div>
+        </div>
+        <div class="field">
+          <label>Assign Staff</label>
+          <div class="staff-picker" id="npStaffPicker"></div>
+        </div>
+        <button type="submit" class="btn primary full">📤 Submit for Technical Review</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2><span class="ico">📋</span> Project Requests</h2>
+        <span class="muted">${PROJECT_REQUESTS.length} request(s) · status tracking${actor === 'ceo' ? ' · CEO approval' : ''}</span>
+      </div>
+      <div id="projectReqList">
+        ${PROJECT_REQUESTS.length ? PROJECT_REQUESTS.map(p=>projectRequestCardHTML(p, actor)).join('') : '<p class="muted">No project requests yet.</p>'}
+      </div>
+    </div>`;
+
+  renderStaffPicker();
+  renderNpDocList();
+}
+
+function submitNewProject(e){
+  e.preventDefault();
+  const name = $('npName').value.trim();
+  if(!name){ toast('⚠️ Enter a project name'); return; }
+  const code = $('npCode').value.trim() || ('SKJ-' + (2410 + PROJECT_REQUESTS.length));
+  const budget = $('npBudget').value.trim() || 'RM —';
+  const duration = parseInt($('npDuration').value, 10) || 3;
+  const desc = $('npDesc').value.trim() || '—';
+  const milestonesStr = $('npMilestones').value.trim();
+  const milestones = milestonesStr
+    ? milestonesStr.split(',').map(n=>({n:n.trim(), d:false})).filter(m=>m.n)
+    : [{n:'Kickoff',d:false},{n:'Execution',d:false},{n:'Handover',d:false}];
+  const assignedStaff = [];
+  document.querySelectorAll('#npStaffPicker input:checked').forEach(cb=>assignedStaff.push(cb.value));
+  if(!assignedStaff.length){ toast('⚠️ Assign at least one staff member'); return; }
+  const docs = (state.npDocs && state.npDocs.length) ? state.npDocs : [{name:'Project Brief.pdf', size:'1.2 MB'}];
+
+  const id = 'PR-' + String(PROJECT_REQUESTS.length + 1).padStart(3,'0');
+  const usedNums = [
+    ...PROJECTS.map(p=>parseInt(p.id.replace('p',''))||0),
+    ...PROJECT_REQUESTS.map(pr=>parseInt(pr.projectId.replace('p',''))||0)
+  ];
+  const projectId = 'p' + (Math.max(...usedNums, 0) + 1);
+
+  const submitterRole = staffById(state.staffId).role.split('—')[0].trim();
+
+  PROJECT_REQUESTS.unshift({
+    id, code, name, description:desc, budget, duration, startMonth:9,
+    milestones, assignedStaff, documents:docs,
+    submittedBy:state.staffId, submittedDate:DEMO_TODAY,
+    status:'Pending Technical Review',
+    timeline:[{label:`Submitted by ${submitterRole}`, date:DEMO_TODAY, tone:'done'}],
+    technicalNotes:'', ceoNotes:'', projectId
+  });
+
+  addNotification('stf9', 'Project pending technical review', `${code} — ${name} submitted by ${submitterRole}. Please review documents.`, 'review');
+
+  state.npDocs = null;
+  renderProjectsBody();
+  renderModuleBar();
+  toast(`📤 Project ${code} submitted for technical review`);
+}
+
+function techReviewPass(id){
+  const pr = PROJECT_REQUESTS.find(x=>x.id === id);
+  if(!pr) return;
+  pr.status = 'Pending CEO Approval';
+  pr.technicalNotes = 'All documents verified. Milestone plan realistic. Recommended for CEO approval.';
+  pr.timeline.push({label:'Technical Review Passed', date:DEMO_TODAY, tone:'done'});
+  addNotification('stf11', 'Project pending CEO approval', `${pr.code} — ${pr.name} passed technical review. Awaiting your approval.`, 'approval');
+  renderReviewsBody();
+  renderModuleBar();
+  toast(`✅ ${pr.code} passed technical review — sent to CEO for approval`);
+}
+
+function techReviewReject(id){
+  const pr = PROJECT_REQUESTS.find(x=>x.id === id);
+  if(!pr) return;
+  pr.status = 'Rejected';
+  pr.timeline.push({label:'Rejected at Technical Review', date:DEMO_TODAY, tone:'rej'});
+  renderReviewsBody();
+  renderModuleBar();
+  toast(`✕ ${pr.code} rejected at technical review`);
+}
+
+function ceoApproveProject(id){
+  const pr = PROJECT_REQUESTS.find(x=>x.id === id);
+  if(!pr) return;
+  pr.status = 'Approved';
+  pr.timeline.push({label:'Approved by CEO', date:DEMO_TODAY, tone:'done'});
+
+  if(!PROJECTS.find(p=>p.id === pr.projectId)){
+    PROJECTS.push({
+      id:pr.projectId, code:pr.code, name:pr.name,
+      team: 'Team ' + (pr.assignedStaff.length > 2 ? 'Echo' : 'Foxtrot'),
+      lead: staffById(pr.assignedStaff[0]).name,
+      start: pr.startMonth, dur: pr.duration, budget: pr.budget,
+      milestones: pr.milestones.map(m=>({n:m.n, d:false}))
+    });
+  }
+
+  pr.assignedStaff.forEach(sid=>{
+    const s = STAFF.find(x=>x.id === sid);
+    if(s && !s.projects.includes(pr.projectId)) s.projects.push(pr.projectId);
+  });
+
+  pr.assignedStaff.forEach(sid=>{
+    addNotification(sid, 'New project assigned', `You have been assigned to ${pr.code} — ${pr.name}. Check the Gantt for details.`, 'project');
+  });
+
+  renderProjectsBody();
+  renderModuleBar();
+  renderNotifCount();
+
+  if(pr.assignedStaff.includes(state.staffId)){
+    toast(`🎉 ${pr.code} approved — you've been assigned!`);
+  } else {
+    toast(`✅ ${pr.code} approved — ${pr.assignedStaff.length} staff notified`);
+  }
+}
+
+function ceoRejectProject(id){
+  const pr = PROJECT_REQUESTS.find(x=>x.id === id);
+  if(!pr) return;
+  pr.status = 'Rejected';
+  pr.timeline.push({label:'Rejected by CEO', date:DEMO_TODAY, tone:'rej'});
+  renderProjectsBody();
+  renderModuleBar();
+  toast(`✕ ${pr.code} rejected by CEO`);
+}
+
+/* ============================================================
+   REVIEWS TAB (TechEng)
+   ============================================================ */
+function renderReviewsBody(){
+  const el = $('reviewsBody');
+  if(!el) return;
+  const pending = PROJECT_REQUESTS.filter(p=>p.status === 'Pending Technical Review');
+  const reviewed = PROJECT_REQUESTS.filter(p=>p.status !== 'Pending Technical Review');
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2><span class="ico">🔍</span> Pending Technical Review (${pending.length})</h2>
+        <span class="muted">Review uploaded documents &amp; milestone plan, then accept or reject</span>
+      </div>
+      <div class="workflow-steps">
+        <span class="ws done">1. Submitted</span>
+        <span class="ws active">2. Technical Review (you)</span>
+        <span class="ws">3. CEO Approval</span>
+        <span class="ws">4. Staff Notified</span>
+      </div>
+      ${pending.length ? pending.map(p=>projectRequestCardHTML(p, 'techeng')).join('') : '<p class="muted">No projects pending technical review.</p>'}
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2><span class="ico">📋</span> Reviewed Projects (${reviewed.length})</h2>
+        <span class="muted">Already reviewed · sent for CEO approval or completed</span>
+      </div>
+      ${reviewed.length ? reviewed.map(p=>projectRequestCardHTML(p, null)).join('') : '<p class="muted">No reviewed projects yet.</p>'}
+    </div>`;
+}
+
+/* ============================================================
+   ACCESS CONTROL TAB (TechEng)
+   ============================================================ */
+function renderAccessBody(){
+  const el = $('accessBody');
+  if(!el) return;
+  el.innerHTML = `
+    <div class="card tech-module">
+      <div class="card-head">
+        <h2><span class="ico">⚙️</span> Staff Access Assignment &amp; Role Permissions</h2>
+        <span class="wip-ribbon">🚧 IN PROGRESS / TO BE RELEASED</span>
+      </div>
+      <div class="wip-notice">
+        <div class="wip-ico">🚧</div>
+        <div>
+          <b>Module in development</b>
+          <p>This access-control module is being co-developed with the WorkTier System Developer team. The controls below preview upcoming functionality — toggles are non-functional in this demo and will activate after the next release.</p>
+        </div>
+      </div>
+
+      <div class="card-head" style="margin:22px 0 12px">
+        <h2 style="font-size:13.8px"><span class="ico">👥</span> Staff Access Assignment</h2>
+        <span class="muted">Assign what each staff member can access · coming in next release</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data">
+          <thead><tr><th>Staff Member</th><th>Role</th><th>Project Access</th><th>System Modules</th><th>Last Updated</th><th>Action</th></tr></thead>
+          <tbody>${STAFF_ACCESS.map(a=>{
+            const s = staffById(a.staffId);
+            const projCodes = s.projects.length ? s.projects.map(pid=>{ const p = PROJECTS.find(x=>x.id===pid); return p?p.code:pid; }).join(', ') : '—';
+            return `<tr>
+              <td><div class="cell-name">${s.name}</div><div class="cell-role">${s.role}</div></td>
+              <td><span class="badge ghost" style="font-size:10px">${a.level}</span></td>
+              <td style="font-size:11.5px">${projCodes}</td>
+              <td><div style="display:flex;gap:4px;flex-wrap:wrap">${a.modules.map(m=>`<span class="badge ghost" style="font-size:9.5px;padding:2px 6px">${m}</span>`).join('')}</div></td>
+              <td style="color:var(--slate)">${fmtDate(a.lastUpdated)}</td>
+              <td><span class="access-toggle">🔒 Edit access</span></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+
+      <div class="card-head" style="margin:22px 0 12px">
+        <h2 style="font-size:13.8px"><span class="ico">🔐</span> Role Permissions Matrix</h2>
+        <span class="muted">Preview of upcoming role capability controls</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data perm-matrix">
+          <thead><tr><th>Capability</th><th>Staff</th><th>Accountant</th><th>CEO</th><th>HOD</th><th>HR</th><th>TechEng</th></tr></thead>
+          <tbody>
+            ${[
+              ['View assigned projects','yes','yes','yes','yes','no','no'],
+              ['Upload site reports','yes','no','yes','yes','no','no'],
+              ['Submit own claims','yes','yes','yes','yes','yes','yes'],
+              ['Approve claims','no','no','yes','yes','no','no'],
+              ['Process claim payment','no','yes','no','no','no','no'],
+              ['Apply for leave','yes','yes','yes','yes','yes','yes'],
+              ['Approve leave','no','no','yes','yes','no','no'],
+              ['Process leave (HR admin)','no','no','no','no','yes','no'],
+              ['View attendance logs','no','no','yes','no','yes','no'],
+              ['View finance & ledger','no','yes','yes','no','no','no'],
+              ['Create new projects','no','no','yes','yes','no','no'],
+              ['Technical project review','no','no','no','no','no','yes'],
+              ['CEO project approval','no','no','yes','no','no','no'],
+              ['Manage staff access','no','no','no','no','no','part']
+            ].map(([cap, ...vals])=>`<tr>
+              <td style="font-weight:650;color:var(--navy)">${cap}</td>
+              ${vals.map(v=>`<td class="${v === 'yes' ? 'perm-yes' : v === 'no' ? 'perm-no' : 'perm-part'}">${v === 'yes' ? '✔' : v === 'no' ? '—' : '◐'}</td>`).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="muted" style="font-size:11px;margin-top:8px">✔ = full access &nbsp;·&nbsp; ◐ = partial / preview &nbsp;·&nbsp; — = no access</div>
+
+      <div class="two-col" style="margin-top:22px">
+        <div>
+          <div class="card-head" style="margin:0 0 12px"><h2 style="font-size:13.8px"><span class="ico">🤝</span> Developer Coordination &amp; Training Notes</h2></div>
+          <div class="mini-card" style="margin-bottom:0">
+            <div class="dev-note"><span class="dn-ico">📅</span><div><b style="color:var(--navy)">Scheduled sync with WorkTier dev team</b> — 18 Jun 2025 · agenda: access-control API endpoints &amp; role inheritance model.</div></div>
+            <div class="dev-note"><span class="dn-ico">🔑</span><div><b style="color:var(--navy)">Pending: API key rotation</b> for the attendance geofence service — coordinated with WorkTier platform admin.</div></div>
+            <div class="dev-note"><span class="dn-ico">🎓</span><div><b style="color:var(--navy)">Training session for HR</b> on the leave administration module — 20 Jun 2025 · 10:00 hrs · conducted by Tech Ops.</div></div>
+            <div class="dev-note"><span class="dn-ico">📝</span><div><b style="color:var(--navy)">Feedback collected from 6 staff</b> on the new project workflow — 4 items queued for the next release.</div></div>
+            <div class="dev-note"><span class="dn-ico">📘</span><div><b style="color:var(--navy)">Onboarding guide v1.2</b> drafted for new staff — covers project access, site reports, Face ID check-in, and claims.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card-head" style="margin:0 0 12px"><h2 style="font-size:13.8px"><span class="ico">🎧</span> Staff Support Queue</h2></div>
+          <div class="mini-card" style="margin-bottom:0">
+            <div class="support-item"><div><b>Cannot upload site photo — JS-SEZ project</b><span>Reported by J. Rahim · 2 hrs ago</span></div><span class="badge warn">In progress</span></div>
+            <div class="support-item"><div><b>Request: claim receipt multiple-file upload</b><span>Reported by S. Aisyah · 5 hrs ago</span></div><span class="badge ghost">Queued</span></div>
+            <div class="support-item"><div><b>Face ID check-out failed once, retried OK</b><span>Reported by M. Faizal · 1 day ago</span></div><span class="badge ok">Resolved</span></div>
+            <div class="support-item"><div><b>Request: notification bell per-project filter</b><span>Reported by Ir. Hafiz · 2 days ago</span></div><span class="badge ghost">Queued</span></div>
+            <div class="support-item"><div><b>Password reset for Pn. Zubaidah (HR)</b><span>Completed · 3 days ago</span></div><span class="badge ok">Resolved</span></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+const SMES = [
+  { id:'sme1', name:'Syarikat Kejuruteraan Saujana Sdn Bhd', industry:'Engineering', zone:'JS-SEZ (Johor)', state:'Johor', tier:3, profile:94, lastUpdate:'2 hours ago', jsez:true, nationwide:true, employees:120, founded:2009, scores:{digital:88,track:92,esg:85,workforce:90}, flags:[], summary:'Civil & structural engineering contractor specialising in industrial park infrastructure and data-centre fit-out across Johor and the Klang Valley. G7 CIDB registered.', pastProjects:['JB Industrial Park Phase 1 — RM 8.4M (2023)','Kulai Sub-Station Civil Works — RM 2.4M (2024)','Senai Logistic Hub Earthworks — RM 5.1M (2022)'], currentProjects:['JS-SEZ Data Centre Fit-Out, Nusajaya — 72%','Sedenak Tech Park Access Road — 28%'], gaps:[{type:'done',t:'Digital Readiness ≥ 80 achieved',s:'Site logs, Gantt & attendance fully digitalised'},{type:'done',t:'Project Track Record ≥ 85 achieved',s:'5 verified projects with client sign-off'},{type:'opt',t:'Maintain ESG reporting cadence',s:'Monthly carbon + waste log to stay in Tier 3'}] },
+  { id:'sme2', name:'Maju Logistik Nusantara Sdn Bhd', industry:'Logistics', zone:'JS-SEZ (Johor)', state:'Johor', tier:2, profile:78, lastUpdate:'1 day ago', jsez:true, nationwide:false, employees:64, founded:2014, scores:{digital:72,track:80,esg:68,workforce:84}, flags:['incomplete'], summary:'Regional freight forwarding and warehousing operator serving Port of Tanjung Pelepas and Senai Airport cargo corridor.', pastProjects:['PTP–Senai bonded trucking contract (2023)','Cold-chain warehouse fit-out, Kulai (2022)'], currentProjects:['JS-SEZ cross-border drayage pilot — 55%'], gaps:[{type:'todo',t:'ESG & Compliance score below 80',s:'ISO 14001 certification not uploaded'},{type:'todo',t:'Missing 2 of 4 quarterly site reports',s:'Submit Q1 & Q2 operational logs'}] },
+  { id:'sme3', name:'Teras Bina Construction Sdn Bhd', industry:'Construction', zone:'Central (Klang Valley)', state:'Selangor', tier:3, profile:88, lastUpdate:'5 hours ago', jsez:false, nationwide:true, employees:210, founded:2005, scores:{digital:85,track:90,esg:82,workforce:86}, flags:[], summary:'Main contractor for mid-rise commercial and residential developments in the Klang Valley. ISO 9001 & 45001 certified.', pastProjects:['Shah Alam Corporate Tower — RM 62M (2023)','Puchong Residency Phase 3 — RM 41M (2022)'], currentProjects:['Cyberjaya Mixed-Use Block C — 64%','Klang Logistics Park — 31%'], gaps:[{type:'done',t:'All Tier 3 core criteria met',s:'Digital, Track, ESG, Workforce ≥ 80'}] },
+  { id:'sme4', name:'Kilang Prestij Manufacturing Sdn Bhd', industry:'Manufacturing', zone:'Northern (Penang)', state:'Penang', tier:2, profile:71, lastUpdate:'3 days ago', jsez:false, nationwide:false, employees:88, founded:2016, scores:{digital:66,track:74,esg:62,workforce:78}, flags:['incomplete','overdue'], summary:'Precision metal stamping and CNC components supplier for the E&E and medical-device clusters in Penang.', pastProjects:['Bayan Lepas E&E tier-2 supply contract (2023)','Medical enclosure tooling — RM 3.9M (2022)'], currentProjects:['Batu Kawan automation line upgrade — 44%'], gaps:[{type:'todo',t:'ESG & Compliance at 62 / 80',s:'No waste-disposal manifest uploaded'},{type:'todo',t:'Overdue daily site report (5 days)',s:'Submit pending logs to restore score'}] },
+  { id:'sme5', name:'Sinergi Reka Engineering Sdn Bhd', industry:'Engineering', zone:'JS-SEZ (Johor)', state:'Johor', tier:1, profile:45, lastUpdate:'9 days ago', jsez:true, nationwide:false, employees:22, founded:2021, scores:{digital:38,track:42,esg:35,workforce:60}, flags:['incomplete','overdue'], summary:'Young MEP consultancy and subcontractor working on small-scale industrial retrofits in the Johor Bahru district.', pastProjects:['Tebrau factory electrical retrofit — RM 480K (2024)'], currentProjects:['Gelang Patah warehouse MEP — 12%'], gaps:[{type:'todo',t:'Digital Readiness at 38 / 50',s:'Move project tracking off spreadsheets'},{type:'todo',t:'No verified project track record',s:'Upload 2 completed project sign-offs'}] },
+  { id:'sme6', name:'Awan Sejahtera Logistics Sdn Bhd', industry:'Logistics', zone:'East Coast (Kuantan)', state:'Pahang', tier:1, profile:52, lastUpdate:'4 days ago', jsez:false, nationwide:false, employees:35, founded:2019, scores:{digital:48,track:50,esg:40,workforce:65}, flags:['overdue'], summary:'East-coast haulage and container trucking operator serving Kuantan Port and the Gebeng industrial area.', pastProjects:['Gebeng chemical plant haulage (2024)'], currentProjects:['Kuantan Port container shuttle — 38%'], gaps:[{type:'todo',t:'Digital Readiness at 48 / 50',s:'Just 2 points from Tier 2 threshold'}] },
+  { id:'sme7', name:'Bina Teguh Holdings Sdn Bhd', industry:'Construction', zone:'East Malaysia (Sabah)', state:'Sabah', tier:2, profile:66, lastUpdate:'2 days ago', jsez:false, nationwide:true, employees:145, founded:2011, scores:{digital:60,track:70,esg:58,workforce:72}, flags:['incomplete'], summary:'Sabah-based infrastructure contractor focused on rural roadworks, drainage and small bridges under state contracts.', pastProjects:['Kota Belud rural road package — RM 18M (2023)','Tuaran drainage upgrade — RM 6.2M (2022)'], currentProjects:['Sandakan coastal road rehabilitation — 47%'], gaps:[{type:'todo',t:'ESG at 58 / 80',s:'Environmental management plan not uploaded'}] },
+  { id:'sme8', name:'Presisi Metal Works Sdn Bhd', industry:'Manufacturing', zone:'Central (Klang Valley)', state:'Selangor', tier:3, profile:91, lastUpdate:'6 hours ago', jsez:false, nationwide:true, employees:96, founded:2012, scores:{digital:90,track:88,esg:92,workforce:89}, flags:[], summary:'High-tolerance metal fabrication and welding house supplying OEMs in the energy and transport sectors. ISO 3834 certified.', pastProjects:['Port Klang gantry fabrication — RM 12.4M (2023)','Rail carriage frames — RM 8.8M (2022)'], currentProjects:['Shah Alam structural fabrication — 81%','Energy sector skid packages — 36%'], gaps:[{type:'done',t:'All Tier 3 core criteria met',s:'Top-quartile ESG score of 92'}] }
+];
+
+function tierBadge(tier){ const m = TIER_META[tier]; return `<span class="badge ${m.cls}">● ${m.label}</span>`; }
+
+function renderAdminTable(){
+  const body = $('adminTableBody');
+  if(!body) return;
+  const q = ($('adminSearch')?.value || '').toLowerCase().trim();
+  const tierF = $('adminTierFilter')?.value || 'all';
+  const zoneF = $('adminZoneFilter')?.value || 'all';
+  const rows = SMES.filter(s=>{
+    const hay = (s.name + ' ' + s.industry + ' ' + s.zone).toLowerCase();
+    if(q && !hay.includes(q)) return false;
+    if(tierF !== 'all' && String(s.tier) !== tierF) return false;
+    if(zoneF !== 'all' && s.zone !== zoneF) return false;
+    return true;
+  });
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:34px;color:var(--slate)">No SMEs match the current filters.</td></tr>`; return; }
+  body.innerHTML = rows.map(s=>{
+    const flags = [];
+    if(s.flags.includes('incomplete')) flags.push('<span class="badge warn">Profile Gap</span>');
+    if(s.flags.includes('overdue')) flags.push('<span class="badge bad">Overdue Report</span>');
+    if(!flags.length) flags.push('<span class="badge ok">Healthy</span>');
+    const pc = s.profile;
+    const pColor = pc >= 85 ? 'var(--emerald)' : pc >= 65 ? 'var(--amber)' : 'var(--coral)';
+    return `<tr onclick="openDrawer('${s.id}')">
+      <td><div class="cell-name">${s.name}</div><div class="cell-role">${s.jsez ? '◆ JS-SEZ aligned' : s.state} · ${s.employees} staff</div></td>
+      <td>${s.industry}</td><td>${s.zone}</td><td>${tierBadge(s.tier)}</td>
+      <td><span class="mini-bar"><i style="width:${pc}%;background:${pColor}"></i></span><b style="color:${pColor}">${pc}%</b></td>
+      <td style="color:var(--slate)">${s.lastUpdate}</td><td>${flags.join(' ')}</td>
+      <td style="text-align:right"><button class="btn ghost sm">Manage →</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openDrawer(id){
+  const s = SMES.find(x=>x.id === id); if(!s) return;
+  $('drawerName').textContent = s.name;
+  $('drawerSub').innerHTML = `${s.industry} · ${s.zone} · ${s.employees} employees · Est. ${s.founded}`;
+  const overall = Math.round((s.scores.digital + s.scores.track + s.scores.esg + s.scores.workforce)/4);
+  const pendingGaps = s.gaps.filter(g=>g.type === 'todo');
+  $('drawerBody').innerHTML = `
+    <div class="dsec">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        ${tierBadge(s.tier)}${s.jsez ? '<span class="badge jsez">◆ JS-SEZ Aligned</span>' : ''}${s.nationwide ? '<span class="badge ghost">Nationwide Ready</span>' : '<span class="badge ghost">Regional Only</span>'}
+      </div>
+      <div class="drow"><span>Overall Readiness Index</span><b style="color:${scoreColor(overall)}">${overall} / 100</b></div>
+      <div class="drow"><span>Profile Completion</span><b>${s.profile}%</b></div>
+      <div class="drow"><span>Last Profile Update</span><b>${s.lastUpdate}</b></div>
+      <div class="drow"><span>Active Projects</span><b>${s.currentProjects.length}</b></div>
+    </div>
+    <div class="dsec"><h4>Readiness Breakdown</h4>
+      ${Object.entries({ 'Digital Readiness':s.scores.digital, 'Project Track Record':s.scores.track, 'ESG & Compliance':s.scores.esg, 'Workforce & Financial':s.scores.workforce }).map(([k,v])=>`
+        <div style="margin-bottom:11px">
+          <div style="display:flex;justify-content:space-between;font-size:12.4px;margin-bottom:5px"><span style="color:var(--slate)">${k}</span><b style="color:${scoreColor(v)}">${v}</b></div>
+          <div class="bar" style="height:6px"><i style="width:${v}%;background:${scoreColor(v)}"></i></div>
+        </div>`).join('')}
+    </div>
+    <div class="dsec"><h4>Observed Readiness Gaps (${pendingGaps.length})</h4>
+      ${pendingGaps.length ? pendingGaps.map(g=>`<div class="gap-item"><div class="gi-ico todo">!</div><div><b>${g.t}</b><span>${g.s}</span></div></div>`).join('') : `<div class="gap-item"><div class="gi-ico done">✓</div><div><b>No blocking gaps detected</b><span>Profile meets all criteria for current tier.</span></div></div>`}
+    </div>
+    <div class="dsec"><h4>Profile Management Actions</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn primary full" onclick="sendReminder('${s.id}')">🔔 Send Automated Reminder</button>
+        <button class="btn ghost full" onclick="toast('📄 Document request sent to ${s.name.replace(/'/g,'')}')">📄 Request Missing Document</button>
+        <button class="btn ghost full" onclick="verifyProfile('${s.id}')">✔ Verify &amp; Lock Profile Data</button>
+        <button class="btn ghost full" onclick="toast('📊 Re-assessment queued — results in ~2 min')">📊 Trigger Re-assessment</button>
+      </div>
+    </div>
+    <div class="dsec" style="margin-bottom:0"><h4>Project Track Record</h4>
+      ${s.currentProjects.map(p=>`<div class="proj-line"><i class="live"></i>${p}</div>`).join('')}
+      ${s.pastProjects.map(p=>`<div class="proj-line"><i class="done"></i>${p}</div>`).join('')}
+    </div>`;
+  $('drawer').classList.add('open');
+  $('drawerBackdrop').classList.add('open');
+}
+function closeDrawer(){ $('drawer').classList.remove('open'); $('drawerBackdrop').classList.remove('open'); }
+function sendReminder(id){ const s = SMES.find(x=>x.id === id); toast(`🔔 Reminder sent to ${s.name.split(' ').slice(0,2).join(' ')} — pending items flagged`); }
+function verifyProfile(id){
+  const s = SMES.find(x=>x.id === id);
+  s.profile = Math.min(100, s.profile + 4);
+  s.lastUpdate = 'just now';
+  s.flags = s.flags.filter(f=>f !== 'incomplete');
+  toast(`✔ Profile verified — ${s.name.split(' ')[0]} completion now ${s.profile}%`);
+  renderAdminTable(); closeDrawer();
+}
+
+/* ============================================================
+   CLIENT
+   ============================================================ */
+function renderClientGrid(){
+  const tierF = $('fTier')?.value || 'all';
+  const indF = $('fIndustry')?.value || 'all';
+  const zoneF = $('fZone')?.value || 'all';
+  const statusF = $('fStatus')?.value || 'all';
+  const results = SMES.filter(s=>{
+    if(tierF !== 'all' && String(s.tier) !== tierF) return false;
+    if(indF !== 'all' && s.industry !== indF) return false;
+    if(zoneF !== 'all' && s.zone !== zoneF) return false;
+    if(statusF === 'verified' && s.profile < 80) return false;
+    if(statusF === 'incomplete' && s.profile >= 80) return false;
+    return true;
+  });
+  $('filterCount').innerHTML = `Showing <b>${results.length}</b> of <b>${SMES.length}</b> verified SMEs${tierF !== 'all' ? ` · ${TIER_META[tierF].label}` : ''}${indF !== 'all' ? ` · ${indF}` : ''}${zoneF !== 'all' ? ` · ${zoneF}` : ''}`;
+  const grid = $('clientGrid');
+  if(!results.length){
+    grid.innerHTML = `<div class="empty-state"><div class="es-ico">🔍</div><h3 style="color:var(--navy);margin-bottom:6px">No SMEs match these filters</h3><p>Try widening the tier or location filters to see more supply-chain partners.</p></div>`;
+    return;
+  }
+  grid.innerHTML = results.map(s=>{
+    const connected = state.connected.has(s.id);
+    return `<div class="sme-card" data-tier="${s.tier}">
+      <div class="sc-head">
+        <div><div class="sc-name">${s.name}</div><div class="sc-ind">${s.industry} · ${s.zone} · ${s.employees} staff</div></div>
+        ${tierBadge(s.tier)}
+      </div>
+      <div class="sc-sum">${s.summary}</div>
+      <div class="sc-scores">
+        <div class="sc-score"><div class="scs-l">Digital Readiness</div><div class="bar"><i style="width:${s.scores.digital}%;background:${scoreColor(s.scores.digital)}"></i></div></div>
+        <div class="sc-score"><div class="scs-l">Track Record</div><div class="bar"><i style="width:${s.scores.track}%;background:${scoreColor(s.scores.track)}"></i></div></div>
+        <div class="sc-score"><div class="scs-l">ESG &amp; Compliance</div><div class="bar"><i style="width:${s.scores.esg}%;background:${scoreColor(s.scores.esg)}"></i></div></div>
+        <div class="sc-score"><div class="scs-l">Workforce &amp; Financial</div><div class="bar"><i style="width:${s.scores.workforce}%;background:${scoreColor(s.scores.workforce)}"></i></div></div>
+      </div>
+      <div class="sc-proj">
+        <div class="sc-proj-title">Current Projects</div>
+        ${s.currentProjects.map(p=>`<div class="proj-line"><i class="live"></i>${p}</div>`).join('')}
+        <div class="sc-proj-title" style="margin-top:9px">Past Projects</div>
+        ${s.pastProjects.slice(0,2).map(p=>`<div class="proj-line"><i class="done"></i>${p}</div>`).join('')}
+      </div>
+      <div class="sc-foot">
+        <button class="btn ${connected ? 'ghost done-state' : 'primary'}" onclick="connect('${s.id}', this)">${connected ? '✓ Request Sent' : '📩 Request Proposal / Connect'}</button>
+        <button class="btn ghost sm" onclick="quickView('${s.id}')" title="View full profile">👁</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function connect(id, btn){
+  if(state.connected.has(id)) return;
+  const s = SMES.find(x=>x.id === id);
+  state.connected.add(id);
+  btn.classList.remove('primary'); btn.classList.add('ghost','done-state');
+  btn.innerHTML = '✓ Request Sent';
+  toast(`📩 Proposal request sent to ${s.name.split(' ').slice(0,3).join(' ')}…`);
+}
+function quickView(id){ toast('👁 Opening verified profile summary'); setTimeout(()=>openDrawer(id), 250); }
+function resetClientFilters(){ $('fTier').value='all'; $('fIndustry').value='all'; $('fZone').value='all'; $('fStatus').value='all'; renderClientGrid(); toast('↺ Filters reset'); }
+
+/* ============================================================
+   TIER CRITERIA MODAL
+   ============================================================ */
+function openCriteria(){
+  $('modalTitle').textContent = 'WorkTier Readiness Tier Criteria';
+  $('modalBody').innerHTML = `
+    <p style="font-size:12.8px;color:var(--slate);margin-bottom:16px;line-height:1.6">SMEs are scored across four weighted pillars — Digital Readiness, Project Track Record, ESG &amp; Compliance, and Workforce &amp; Financial Readiness. The composite index determines the readiness tier shown to clients and main contractors.</p>
+    <div class="tier-criteria">
+      <div class="tc t3"><div class="range">Index 80 – 100</div><h4>● Tier 3 — High Readiness</h4><p>Fully digitalised operations, verified multi-project track record, certified ESG management system and audited financials. Eligible for JS-SEZ and nationwide main-contractor shortlists.</p></div>
+      <div class="tc t2"><div class="range">Index 50 – 79</div><h4>● Tier 2 — Developing</h4><p>Partial digital adoption with consistent site reporting. Track record verified but ESG certification or workforce digitalisation still in progress.</p></div>
+      <div class="tc t1"><div class="range">Index 0 – 49</div><h4>● Tier 1 — Foundation</h4><p>Early digitalisation stage. Manual or spreadsheet-based records, limited verified project history. Receives guided onboarding and readiness support.</p></div>
+    </div>
+    <div style="margin-top:18px;padding:13px 15px;background:#F8FAFC;border:1px solid var(--border);border-radius:11px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--slate-2);margin-bottom:6px">Regional Alignment</div>
+      <p style="font-size:12.4px;color:#475569;line-height:1.6">The <b>JS-SEZ Aligned</b> badge is granted to SMEs with registered operations or verified project presence inside the Johor–Singapore Special Economic Zone. The <b>Nationwide Ready</b> badge indicates capacity to deliver across Peninsular and East Malaysia.</p>
+    </div>`;
+  $('modalBackdrop').classList.add('open');
+}
+function closeModal(){ $('modalBackdrop').classList.remove('open'); }
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){ closeModal(); closeDrawer(); const np = $('notifPanel'); if(np) np.classList.remove('open'); }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot(){
+  renderAdminTable();
+  renderClientGrid();
+}
+boot();
+</script>
+</body>
+</html>
