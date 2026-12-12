@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>WorkTier — Supply-Chain & Industry Readiness Platform</title>
+
+<!-- ============ PWA META ============ -->
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0F2942" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="WorkTier" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F2942'/%3E%3Ctext x='96' y='122' font-family='Arial,Helvetica,sans-serif' font-size='78' font-weight='800' fill='%2310B981' text-anchor='middle'%3EWT%3C/text%3E%3C/svg%3E" />
+
 <style>
 /* ============================================================
    DESIGN TOKENS
@@ -71,7 +82,7 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .login-foot b{color:var(--slate);font-weight:700}
 
 /* ============================================================
-   HEADER STACK (sticky topbar + module bar)
+   HEADER STACK
    ============================================================ */
 .header-stack{position:sticky;top:0;z-index:60}
 .topbar{background:linear-gradient(100deg,#0F2942 0%,#16344F 55%,#1B3E60 100%);color:#fff;display:flex;align-items:center;gap:18px;padding:0 22px;height:66px;box-shadow:0 2px 18px rgba(15,41,66,.28)}
@@ -99,7 +110,31 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .btn.signout:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
 
 /* ============================================================
-   NOTIFICATION BELL
+   PWA — INSTALL / ONLINE / OFFLINE QUEUE
+   ============================================================ */
+.pwa-slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-install{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.42);color:#fff;font-size:11.8px;font-weight:700;transition:.15s;white-space:nowrap}
+.btn-install:hover{background:rgba(16,185,129,.3);transform:translateY(-1px)}
+.btn-install .bi-ico{font-size:13px}
+.net-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11px;font-weight:750;letter-spacing:.02em;border:1px solid;transition:.15s;white-space:nowrap}
+.net-badge.online{background:rgba(16,185,129,.15);color:#6EE7B7;border-color:rgba(16,185,129,.42)}
+.net-badge.offline{background:rgba(248,113,113,.15);color:#FCA5A5;border-color:rgba(248,113,113,.42)}
+.net-badge .nb-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.sync-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11px;font-weight:750;background:rgba(245,158,11,.15);color:#FCD34D;border:1px solid rgba(245,158,11,.42);cursor:pointer;transition:.15s;white-space:nowrap}
+.sync-badge:hover{background:rgba(245,158,11,.28);transform:translateY(-1px)}
+.queue-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;background:#fff}
+.queue-item .qi-ico{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:13px;background:rgba(245,158,11,.15)}
+.queue-item .qi-body{flex:1;min-width:0}
+.queue-item .qi-title{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.queue-item .qi-meta{font-size:10.8px;color:var(--slate-2)}
+.ios-steps{display:flex;flex-direction:column;gap:10px}
+.ios-step{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.ios-num{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
+.ios-body b{display:block;font-size:12.6px;color:var(--navy);margin-bottom:2px}
+.ios-body span{font-size:11.6px;color:#64748B;line-height:1.5}
+
+/* ============================================================
+   NOTIFICATIONS
    ============================================================ */
 .notif-wrap{position:relative}
 .notif-btn{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;font-size:15px;position:relative;transition:.15s}
@@ -124,7 +159,7 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .np-empty{padding:30px 20px;text-align:center;font-size:12px;color:var(--slate-2)}
 
 /* ============================================================
-   MODULE BAR (tabs)
+   MODULE BAR
    ============================================================ */
 .module-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 22px;display:flex;gap:2px;overflow-x:auto;box-shadow:0 2px 8px rgba(15,41,66,.04);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .module-bar::-webkit-scrollbar{height:3px}
@@ -174,6 +209,7 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .btn.ghost:hover{border-color:var(--slate-3);color:var(--navy);background:#F8FAFC}
 .btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
 .btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
 /* ============================================================
    CONTEXT BAR
@@ -282,7 +318,7 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .restricted p{font-size:12.2px;color:#64748B;line-height:1.5}
 
 /* ============================================================
-   FIELDS / FORMS
+   FIELDS
    ============================================================ */
 .field{margin-bottom:13px}
 .field label{display:block;font-size:11.8px;font-weight:700;color:#475569;margin-bottom:5px}
@@ -302,7 +338,7 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .photo-add:hover{border-color:var(--emerald);color:var(--emerald);background:rgba(16,185,129,.05)}
 
 /* ============================================================
-   DOC UPLOAD
+   DOC UPLOAD / STAFF PICKER
    ============================================================ */
 .upload-box{border:1.5px dashed var(--slate-3);border-radius:10px;padding:16px;text-align:center;background:#FBFCFD;cursor:pointer;transition:.15s;display:block}
 .upload-box:hover{border-color:var(--emerald);background:rgba(16,185,129,.04)}
@@ -313,10 +349,6 @@ select,input,textarea{font-family:inherit;font-size:13.2px;color:var(--ink)}
 .doc-item span:first-child{font-size:13px}
 .doc-item span:nth-child(2){flex:1;font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-item .muted{font-size:10.8px}
-
-/* ============================================================
-   STAFF PICKER
-   ============================================================ */
 .staff-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .staff-pick{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:12.2px;transition:.15s;background:#fff}
 .staff-pick:hover{border-color:var(--slate-3);background:#FBFCFD}
@@ -379,7 +411,7 @@ table.data tbody tr:hover{background:#FBFCFD}
 .flow-step small{font-weight:800;opacity:.85;margin-right:4px}
 
 /* ============================================================
-   CLAIM / REQUEST CARDS
+   CLAIM CARDS
    ============================================================ */
 .claim-card{border:1px solid var(--border);border-radius:12px;padding:14px 15px;background:#fff;margin-bottom:11px;transition:.16s}
 .claim-card:hover{box-shadow:var(--shadow)}
@@ -460,7 +492,7 @@ table.data tbody tr:hover{background:#FBFCFD}
 .geo-row b{color:var(--navy);font-weight:700;text-align:right}
 
 /* ============================================================
-   TECH ACCESS MODULE
+   TECH MODULE
    ============================================================ */
 .tech-module{border:1.5px solid rgba(245,158,11,.4);background:linear-gradient(180deg,rgba(245,158,11,.03),#fff)}
 .wip-ribbon{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:7px;font-size:10.4px;font-weight:800;letter-spacing:.06em;background:rgba(245,158,11,.14);color:var(--amber-d);border:1px solid rgba(245,158,11,.4)}
@@ -605,6 +637,8 @@ table.dir tbody tr{transition:.13s}
   .uc-role{font-size:10px}
   .cal-day{min-height:58px;padding:4px}
   .notif-panel{width:300px}
+  .btn-install .bi-text{display:none}
+  .btn-install{padding:7px 9px}
 }
 </style>
 </head>
@@ -643,7 +677,7 @@ table.dir tbody tr{transition:.13s}
     <div class="demo-btns">
       <button class="demo-btn" data-role="sme" onclick="quickLogin('sme')">
         <div class="demo-ico">🏢</div>
-        <div class="demo-txt"><b>SME / Staff</b><span>sme@saujana-eng.my</span></div>
+        <div class="demo-txt"><b>SME / Staff</b><span>ops@dualcore-eng.my</span></div>
       </button>
       <button class="demo-btn" data-role="accountant" onclick="quickLogin('accountant')">
         <div class="demo-ico">🧾</div>
@@ -675,6 +709,8 @@ table.dir tbody tr{transition:.13s}
       </button>
     </div>
 
+    <div id="loginPwaSlot" style="margin-top:10px"></div>
+
     <div class="login-foot">
       <b>Demo environment</b> — any password is accepted.<br/>
       Data shown is sample data for presentation purposes.
@@ -696,7 +732,10 @@ table.dir tbody tr{transition:.13s}
           <div class="brand-sub">Supply-Chain &amp; Industry Readiness</div>
         </div>
       </div>
-      <div class="topbar-right" id="userArea"></div>
+      <div class="topbar-right" id="topbarRight">
+        <div class="pwa-slot" id="pwaSlot"></div>
+        <div id="userArea" style="display:flex;align-items:center;gap:11px"></div>
+      </div>
     </header>
     <nav class="module-bar" id="moduleBar"></nav>
   </div>
@@ -709,7 +748,7 @@ table.dir tbody tr{transition:.13s}
       <div class="page-head compact">
         <div>
           <div class="eyebrow" id="internalEyebrow">Internal Company Workspace</div>
-          <h1>Syarikat Kejuruteraan Saujana Sdn Bhd</h1>
+          <h1>DualCore Engineering Sdn Bhd</h1>
           <div class="chip-row" style="margin-top:8px">
             <span class="badge tier3">● Tier 3 — High Readiness</span>
             <span class="badge jsez">◆ JS-SEZ Aligned · Johor</span>
@@ -721,7 +760,6 @@ table.dir tbody tr{transition:.13s}
       <div id="contextBar"></div>
 
       <div id="tabContent">
-        <!-- 1. READINESS -->
         <div class="tab-panel" data-panel="readiness">
           <div class="card">
             <div class="card-head">
@@ -749,7 +787,6 @@ table.dir tbody tr{transition:.13s}
           </div>
         </div>
 
-        <!-- 2. GANTT -->
         <div class="tab-panel hidden" data-panel="gantt">
           <div class="card">
             <div class="card-head">
@@ -776,7 +813,6 @@ table.dir tbody tr{transition:.13s}
           </div>
         </div>
 
-        <!-- 3. REPORTS -->
         <div class="tab-panel hidden" data-panel="reports">
           <div class="two-col">
             <div class="card" style="margin-bottom:0">
@@ -835,7 +871,6 @@ table.dir tbody tr{transition:.13s}
           </div>
         </div>
 
-        <!-- 4. SCHEDULE -->
         <div class="tab-panel hidden" data-panel="schedule">
           <div class="card">
             <div class="card-head">
@@ -846,22 +881,18 @@ table.dir tbody tr{transition:.13s}
           </div>
         </div>
 
-        <!-- 5. CLAIMS -->
         <div class="tab-panel hidden" data-panel="claims">
           <div id="claimsBody"></div>
         </div>
 
-        <!-- 6. LEAVE -->
         <div class="tab-panel hidden" data-panel="leave">
           <div id="leaveBody"></div>
         </div>
 
-        <!-- 7. ATTENDANCE -->
         <div class="tab-panel hidden" data-panel="attendance">
           <div id="attendanceBody"></div>
         </div>
 
-        <!-- 8. FINANCE -->
         <div class="tab-panel hidden" data-panel="finance">
           <div class="card" style="border-left:3.5px solid #1E4368">
             <div class="card-head">
@@ -890,17 +921,14 @@ table.dir tbody tr{transition:.13s}
           </div>
         </div>
 
-        <!-- 9. PROJECTS (HOD/CEO) -->
         <div class="tab-panel hidden" data-panel="projects">
           <div id="projectsBody"></div>
         </div>
 
-        <!-- 10. REVIEWS (TechEng) -->
         <div class="tab-panel hidden" data-panel="reviews">
           <div id="reviewsBody"></div>
         </div>
 
-        <!-- 11. ACCESS CONTROL (TechEng) -->
         <div class="tab-panel hidden" data-panel="access">
           <div id="accessBody"></div>
         </div>
@@ -1051,7 +1079,7 @@ table.dir tbody tr{transition:.13s}
    ACCOUNTS
    ============================================================ */
 const ACCOUNTS = {
-  sme:{ role:'sme', email:'sme@saujana-eng.my', name:'Syarikat Kejuruteraan Saujana Sdn Bhd', shortName:'Saujana Staff', roleLabel:'SME / Staff', avatar:'SE', avatarClass:'' },
+  sme:{ role:'sme', email:'ops@dualcore-eng.my', name:'DualCore Engineering Sdn Bhd', shortName:'DualCore Staff', roleLabel:'SME / Staff', avatar:'DC', avatarClass:'' },
   accountant:{ role:'accountant', email:'accountant@worktier.my', name:'Pn. Nurul Huda — Finance', shortName:'Accountant', roleLabel:'Accountant', avatar:'AC', avatarClass:'fin' },
   ceo:{ role:'ceo', email:'ceo@worktier.my', name:'Dato Ir Ts Dr Aeyden', shortName:'Dato Aeyden', roleLabel:'Chief Executive Officer', avatar:'DA', avatarClass:'ceo' },
   hod:{ role:'hod', email:'hod@worktier.my', name:'Datin Ir Ts Dr Athirah', shortName:'Datin Athirah', roleLabel:'Head of Operations', avatar:'HA', avatarClass:'hod' },
@@ -1063,9 +1091,6 @@ const ACCOUNTS = {
 
 const INTERNAL_ROLES = ['sme','accountant','ceo','hod','hr','techeng'];
 
-/* ============================================================
-   TAB CONFIG PER ROLE
-   ============================================================ */
 const ROLE_TABS = {
   sme:[
     {id:'readiness', label:'📊 Readiness & Tier'},
@@ -1129,9 +1154,6 @@ const ROLE_TABS = {
   ]
 };
 
-/* ============================================================
-   STAFF
-   ============================================================ */
 const STAFF = [
   { id:'stf1', name:'J. Rahim',         role:'Site Supervisor',          projects:['p2','p3'] },
   { id:'stf2', name:'S. Aisyah',        role:'Asst. Supervisor',         projects:['p2','p3'] },
@@ -1146,9 +1168,6 @@ const STAFF = [
   { id:'stf11',name:'Dato Ir Ts Dr Aeyden', role:'Chief Executive Officer', projects:['p1','p2','p3','p4','p5'], special:true, loginRole:'ceo' }
 ];
 
-/* ============================================================
-   ROLE PERMISSIONS
-   ============================================================ */
 const ROLE_PERMS = {
   sme:       { approveClaims:false, approveLeave:false, viewAllClaims:false, viewAllLeave:false, viewAttendanceLogs:false, processPayments:false, processLeave:false, viewFinance:false, manageAccess:false, createProjects:false, reviewProjects:false, approveProjects:false },
   accountant:{ approveClaims:false, approveLeave:false, viewAllClaims:true,  viewAllLeave:false, viewAttendanceLogs:false, processPayments:true,  processLeave:false, viewFinance:true,  manageAccess:false, createProjects:false, reviewProjects:false, approveProjects:false },
@@ -1158,9 +1177,6 @@ const ROLE_PERMS = {
   techeng:   { approveClaims:false, approveLeave:false, viewAllClaims:false, viewAllLeave:false, viewAttendanceLogs:false, processPayments:false, processLeave:false, viewFinance:false, manageAccess:true,  createProjects:false, reviewProjects:true,  approveProjects:false }
 };
 
-/* ============================================================
-   DATA
-   ============================================================ */
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DEMO_TODAY = '2025-06-16';
 const TIER_META = { 3:{label:'Tier 3 — High Readiness',cls:'tier3',color:'#10B981'}, 2:{label:'Tier 2 — Developing',cls:'tier2',color:'#F59E0B'}, 1:{label:'Tier 1 — Foundation',cls:'tier1',color:'#F87171'} };
@@ -1247,9 +1263,6 @@ const TEAM_SCHEDULE = [
   { name:'M. Faizal',        role:'Safety Officer',  days:['SKJ-2402','SKJ-2403','SKJ-2402','SKJ-2403','OFF','OFF'] }
 ];
 
-/* ============================================================
-   NEW: PROJECT REQUESTS
-   ============================================================ */
 let PROJECT_REQUESTS = [
   { id:'PR-002', code:'SKJ-2410', name:'Iskandar Puteri Logistics Hub — Civil Works',
     description:'Civil works package including earthworks, drainage, and reinforced concrete for a 12-acre logistics hub in Iskandar Puteri, Johor.',
@@ -1274,9 +1287,6 @@ let PROJECT_REQUESTS = [
     ceoNotes:'', projectId:'p7' }
 ];
 
-/* ============================================================
-   NEW: NOTIFICATIONS
-   ============================================================ */
 let NOTIFICATIONS = [
   { id:'N-001', staffId:'stf1', title:'Site report reminder', body:'Daily site report for SKJ-2402 is due by 18:00 today.', date:'2025-06-16', read:false, type:'reminder' },
   { id:'N-002', staffId:'stf1', title:'Claim paid', body:'Your claim C-1042 (RM 180.00) has been paid by the Accountant.', date:'2025-06-14', read:false, type:'claim' },
@@ -1285,9 +1295,6 @@ let NOTIFICATIONS = [
   { id:'N-005', staffId:'stf5', title:'Project passed technical review', body:'SKJ-2409 has passed technical review and is now pending CEO approval.', date:'2025-06-12', read:true, type:'approval' }
 ];
 
-/* ============================================================
-   TECH ACCESS MODULE DATA
-   ============================================================ */
 const STAFF_ACCESS = [
   { staffId:'stf1',  level:'Standard', modules:['Projects','Site Reports','Own Claims','Leave'], lastUpdated:'2025-06-10' },
   { staffId:'stf2',  level:'Standard', modules:['Projects','Site Reports','Own Claims','Leave'], lastUpdated:'2025-06-10' },
@@ -1302,18 +1309,15 @@ const STAFF_ACCESS = [
   { staffId:'stf11', level:'Executive',modules:['All Modules','Finance View','Approvals','Attendance Logs'], lastUpdated:'2025-06-01' }
 ];
 
-/* ============================================================
-   STATE
-   ============================================================ */
 const state = {
   role:null, staffId:'stf1', activeProject:'p2', photoCount:0,
   activeTab:'readiness', ledgerFilter:'all', connected:new Set(),
-  scanMode:null, payProof:null, npDocs:null
+  scanMode:null, payProof:null, npDocs:null,
+  deferredPrompt:null
 };
 
-/* ============================================================
-   UTILITIES
-   ============================================================ */
+const QUEUE_KEY = 'worktier_offline_queue';
+
 function $(id){ return document.getElementById(id); }
 function fmtDate(iso){ if(!iso) return '—'; const d = new Date(iso + 'T00:00:00'); if(isNaN(d)) return iso; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
 function fmtDateShort(iso){ if(!iso) return '—'; const d = new Date(iso + 'T00:00:00'); if(isNaN(d)) return iso; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }
@@ -1326,15 +1330,12 @@ function esc(s){ return String(s).replace(/'/g,"\\'"); }
 function formatSize(bytes){ if(bytes < 1024) return bytes + ' B'; if(bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB'; return (bytes/(1024*1024)).toFixed(1) + ' MB'; }
 
 let toastTimer;
-function toast(msg){ $('toastMsg').textContent = msg; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.remove('show'),3200); }
+function toast(msg){ $('toastMsg').textContent = msg; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.remove('show'),3400); }
 function scoreColor(v){ if(v >= 80) return 'var(--emerald)'; if(v >= 60) return 'var(--amber)'; return 'var(--coral)'; }
 function getPerms(){ return ROLE_PERMS[state.role] || ROLE_PERMS.sme; }
 function actingStaff(){ return STAFF.find(s=>s.id === state.staffId) || STAFF[0]; }
 function staffById(id){ return STAFF.find(s=>s.id === id) || {name:'Unknown', role:''}; }
 
-/* ============================================================
-   AUTO PROGRESS
-   ============================================================ */
 function reportsFor(pid){ return REPORTS.filter(r=>r.projectId === pid); }
 function autoProgress(p){
   const done = p.milestones.filter(m=>m.d).length;
@@ -1353,9 +1354,216 @@ function progressBreakdown(p){
 }
 function projStatus(p){ const pr = autoProgress(p); if(pr >= 100) return 'done'; if(pr > 0) return 'active'; return 'plan'; }
 
-/* ============================================================
-   AUTH
-   ============================================================ */
+function getQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(e){ return []; } }
+function saveQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }catch(e){} renderPwaSlot(); renderLoginPwaSlot(); }
+function queueAction(type, payload, label){
+  const q = getQueue();
+  q.push({ id:'Q-' + Date.now() + '-' + Math.random().toString(36).slice(2,6), type, payload, label, ts:Date.now() });
+  saveQueue(q);
+  toast('📴 Saved locally — ready to sync when online');
+}
+function processQueue(){
+  if(!navigator.onLine) return;
+  const q = getQueue();
+  if(!q.length) return;
+  const remaining = [];
+  let synced = 0;
+
+  q.forEach((item)=>{
+    try{
+      if(item.type === 'report'){
+        REPORTS.unshift(item.payload);
+        synced++;
+      } else if(item.type === 'claim'){
+        CLAIMS.unshift(item.payload);
+        synced++;
+      } else if(item.type === 'leave'){
+        LEAVES.unshift(item.payload);
+        synced++;
+      } else if(item.type === 'attendance'){
+        const p = item.payload;
+        if(p.mode === 'in'){
+          ATTENDANCE_LOG.unshift(p.entry);
+        } else if(p.mode === 'out'){
+          const open = ATTENDANCE_LOG.find(a=> a.staffId === p.staffId && a.date === DEMO_TODAY && a.outT === '—');
+          if(open) open.outT = p.outT;
+        }
+        synced++;
+      } else {
+        remaining.push(item);
+      }
+    } catch(e){ remaining.push(item); }
+  });
+
+  saveQueue(remaining);
+
+  if(synced > 0){
+    toast(`✅ ${synced} pending item(s) synced`);
+    if(state.activeTab === 'reports'){ renderFeed(); renderGantt(); renderReportFormOptions(); }
+    if(state.activeTab === 'claims'){ renderClaimsBody(); renderModuleBar(); }
+    if(state.activeTab === 'leave'){ renderLeaveBody(); renderModuleBar(); }
+    if(state.activeTab === 'attendance'){ renderAttendanceBody(); }
+    renderModuleBar();
+  }
+  if(remaining.length > 0){ toast(`⚠️ ${remaining.length} item(s) still pending`); }
+}
+function openQueueModal(){
+  const q = getQueue();
+  $('modalTitle').textContent = 'Pending Sync — Offline Queue';
+  if(!q.length){
+    $('modalBody').innerHTML = `<div class="empty-state"><div class="es-ico">✓</div><h3 style="color:var(--navy);margin-bottom:6px">All caught up</h3><p>No pending items in the offline queue.</p></div>`;
+    $('modalBackdrop').classList.add('open');
+    return;
+  }
+  const iconMap = { report:'📝', claim:'🧾', leave:'📅', attendance:'🕐' };
+  const online = navigator.onLine;
+  $('modalBody').innerHTML = `
+    <p style="font-size:12.6px;color:var(--slate);margin-bottom:14px;line-height:1.55">These actions were saved locally while you were offline. When you're back online, tap <b>Sync now</b> to submit them.</p>
+    ${q.map(item=>`
+      <div class="queue-item">
+        <div class="qi-ico">${iconMap[item.type] || '📦'}</div>
+        <div class="qi-body">
+          <div class="qi-title">${item.label}</div>
+          <div class="qi-meta">Saved ${new Date(item.ts).toLocaleString()}</div>
+        </div>
+      </div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary full" onclick="processQueue(); closeModal()" ${online ? '' : 'disabled'}>
+        ${online ? '🔄 Sync now' : '⚠️ Offline — reconnect to sync'}
+      </button>
+      <button class="btn ghost" onclick="clearQueue()">Clear queue</button>
+    </div>`;
+  $('modalBackdrop').classList.add('open');
+}
+function clearQueue(){
+  if(confirm('Clear all pending offline items? This cannot be undone.')){
+    localStorage.removeItem(QUEUE_KEY);
+    renderPwaSlot(); renderLoginPwaSlot(); closeModal();
+    toast('🗑 Offline queue cleared');
+  }
+}
+
+function isStandalone(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream; }
+
+function renderPwaSlot(){
+  const slot = $('pwaSlot');
+  if(!slot) return;
+  const online = navigator.onLine;
+  const queue = getQueue();
+  const queueCount = queue.length;
+  const standalone = isStandalone();
+  const canInstall = !!state.deferredPrompt;
+  const ios = isIOS();
+
+  let installBtn = '';
+  if(!standalone && (canInstall || ios)){
+    installBtn = `<button class="btn-install" onclick="triggerInstall()" title="Install WorkTier as an app">
+      <span class="bi-ico">⬇️</span><span class="bi-text">Install WorkTier</span>
+    </button>`;
+  }
+
+  let syncBtn = '';
+  if(queueCount > 0){
+    syncBtn = `<button class="sync-badge" onclick="openQueueModal()" title="View pending items">
+      <span>🔄</span><span class="sb-count">${queueCount}</span> pending
+    </button>`;
+  }
+
+  slot.innerHTML = `
+    ${installBtn}
+    ${syncBtn}
+    <span class="net-badge ${online ? 'online' : 'offline'}" title="${online ? 'Connected — data will sync live' : 'Offline — actions are saved locally'}">
+      <span class="nb-dot"></span>${online ? 'Online' : 'Offline'}
+    </span>
+  `;
+}
+
+function renderLoginPwaSlot(){
+  const slot = $('loginPwaSlot');
+  if(!slot) return;
+  const standalone = isStandalone();
+  if(standalone){ slot.innerHTML = ''; return; }
+  const ios = isIOS();
+  const canInstall = !!state.deferredPrompt;
+  if(!canInstall && !ios){ slot.innerHTML = ''; return; }
+  slot.innerHTML = `
+    <button class="demo-btn" onclick="triggerInstall()" style="border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05)">
+      <div class="demo-ico" style="border-color:rgba(16,185,129,.3)">⬇️</div>
+      <div class="demo-txt"><b>Install WorkTier App</b><span>Add to home screen · works offline</span></div>
+      <div class="demo-arrow">→</div>
+    </button>
+  `;
+}
+
+function setupInstallPrompt(){
+  window.addEventListener('beforeinstallprompt', (e)=>{
+    e.preventDefault();
+    state.deferredPrompt = e;
+    renderPwaSlot(); renderLoginPwaSlot();
+  });
+  window.addEventListener('appinstalled', ()=>{
+    state.deferredPrompt = null;
+    renderPwaSlot(); renderLoginPwaSlot();
+    toast('✅ WorkTier installed — launch it from your home screen');
+  });
+}
+
+function triggerInstall(){
+  if(isStandalone()){ toast('✓ WorkTier is already installed on this device'); return; }
+  if(state.deferredPrompt){
+    state.deferredPrompt.prompt();
+    state.deferredPrompt.userChoice.then((choice)=>{
+      if(choice.outcome === 'accepted'){ toast('✅ Installing WorkTier…'); }
+      else { toast('Install cancelled — you can try again anytime'); }
+      state.deferredPrompt = null;
+      renderPwaSlot(); renderLoginPwaSlot();
+    }).catch(()=>{ state.deferredPrompt = null; renderPwaSlot(); renderLoginPwaSlot(); });
+    return;
+  }
+  if(isIOS()){ showIOSInstallGuide(); return; }
+  toast('ℹ️ Use your browser menu → "Install app" or "Add to Home Screen"');
+}
+
+function showIOSInstallGuide(){
+  $('modalTitle').textContent = 'Install WorkTier on iOS';
+  $('modalBody').innerHTML = `
+    <p style="font-size:12.8px;color:var(--slate);margin-bottom:16px;line-height:1.6">iOS Safari requires you to add WorkTier to your Home Screen manually. Follow these steps:</p>
+    <div class="ios-steps">
+      <div class="ios-step"><div class="ios-num">1</div><div class="ios-body"><b>Tap the Share button</b><span>It's the square with an upward arrow at the bottom of Safari.</span></div></div>
+      <div class="ios-step"><div class="ios-num">2</div><div class="ios-body"><b>Scroll and tap "Add to Home Screen"</b><span>You'll see it in the list of share options.</span></div></div>
+      <div class="ios-step"><div class="ios-num">3</div><div class="ios-body"><b>Tap "Add"</b><span>WorkTier will appear as an app icon on your Home Screen.</span></div></div>
+    </div>
+    <div style="margin-top:18px;padding:12px 14px;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;font-size:12px;color:#475569;line-height:1.55">
+      💡 <b>Tip:</b> Once installed, WorkTier opens full-screen without Safari's URL bar and works offline for cached views.
+    </div>`;
+  $('modalBackdrop').classList.add('open');
+}
+
+function setupOnlineOffline(){
+  window.addEventListener('online', ()=>{
+    renderPwaSlot(); renderLoginPwaSlot();
+    toast('🌐 Back online — syncing pending items…');
+    setTimeout(processQueue, 500);
+  });
+  window.addEventListener('offline', ()=>{
+    renderPwaSlot(); renderLoginPwaSlot();
+    toast('📴 You are offline — actions will be saved locally');
+  });
+}
+
+function registerServiceWorker(){
+  if(!('serviceWorker' in navigator)){ console.info('[WorkTier] Service workers not supported.'); return; }
+  if(location.protocol === 'file:'){ console.info('[WorkTier] SW skipped on file:// — serve over http(s) or Live Server.'); return; }
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').then((reg)=>{
+      console.log('[WorkTier] Service worker registered:', reg.scope);
+    }).catch((err)=>{
+      console.warn('[WorkTier] Service worker registration failed:', err);
+    });
+  });
+}
+
 function quickLogin(role){ const acc = ACCOUNTS[role]; $('loginEmail').value = acc.email; $('loginPassword').value = 'demo-access'; login(role); }
 function handleLogin(e){
   e.preventDefault();
@@ -1384,6 +1592,7 @@ function login(role){
   state.ledgerFilter = 'all';
 
   renderUserArea();
+  renderPwaSlot();
 
   if(isInternal){
     $('internalEyebrow').textContent = role === 'sme' ? 'SME Company Workspace — Staff View' : `${ACCOUNTS[role].roleLabel} Workspace`;
@@ -1405,6 +1614,7 @@ function logout(){
   $('loginScreen').classList.remove('hidden');
   $('loginPassword').value = '';
   state.role = null;
+  renderLoginPwaSlot();
   window.scrollTo({top:0,behavior:'auto'});
   toast('You have been signed out');
 }
@@ -1446,21 +1656,10 @@ function renderUserArea(){
   if(isInternal) renderNotifCount();
 }
 
-/* ============================================================
-   NOTIFICATIONS
-   ============================================================ */
-function toggleNotif(e){
-  e.stopPropagation();
-  const panel = $('notifPanel');
-  if(!panel) return;
-  panel.classList.toggle('open');
-  if(panel.classList.contains('open')) renderNotifList();
-}
+function toggleNotif(e){ e.stopPropagation(); const panel = $('notifPanel'); if(!panel) return; panel.classList.toggle('open'); if(panel.classList.contains('open')) renderNotifList(); }
 document.addEventListener('click', (e)=>{
   const panel = $('notifPanel');
-  if(panel && panel.classList.contains('open') && !e.target.closest('.notif-wrap')){
-    panel.classList.remove('open');
-  }
+  if(panel && panel.classList.contains('open') && !e.target.closest('.notif-wrap')){ panel.classList.remove('open'); }
 });
 
 function renderNotifCount(){
@@ -1488,30 +1687,12 @@ function renderNotifList(){
     </div>`).join('');
 }
 
-function markRead(id){
-  const n = NOTIFICATIONS.find(x=>x.id === id);
-  if(n) n.read = true;
-  renderNotifList();
-  renderNotifCount();
-}
-
-function markAllRead(){
-  NOTIFICATIONS.forEach(n=>{ if(n.staffId === state.staffId) n.read = true; });
-  renderNotifList();
-  renderNotifCount();
-  toast('✓ All notifications marked as read');
-}
-
+function markRead(id){ const n = NOTIFICATIONS.find(x=>x.id === id); if(n) n.read = true; renderNotifList(); renderNotifCount(); }
+function markAllRead(){ NOTIFICATIONS.forEach(n=>{ if(n.staffId === state.staffId) n.read = true; }); renderNotifList(); renderNotifCount(); toast('✓ All notifications marked as read'); }
 function addNotification(staffId, title, body, type){
-  NOTIFICATIONS.unshift({
-    id:'N-' + Date.now() + '-' + staffId + Math.random().toString(36).slice(2,5),
-    staffId, title, body, date:DEMO_TODAY, read:false, type
-  });
+  NOTIFICATIONS.unshift({ id:'N-' + Date.now() + '-' + staffId + Math.random().toString(36).slice(2,5), staffId, title, body, date:DEMO_TODAY, read:false, type });
 }
 
-/* ============================================================
-   MODULE BAR / TABS
-   ============================================================ */
 function renderModuleBar(){
   const el = $('moduleBar');
   if(!el) return;
@@ -1537,16 +1718,11 @@ function getTabBadgeCount(tabId, role){
   return 0;
 }
 
-function switchTab(tabId){
-  activateTab(tabId);
-  window.scrollTo({top:0, behavior:'smooth'});
-}
+function switchTab(tabId){ activateTab(tabId); window.scrollTo({top:0, behavior:'smooth'}); }
 
 function activateTab(tabId){
   state.activeTab = tabId;
-  document.querySelectorAll('#tabContent .tab-panel').forEach(p=>{
-    p.classList.toggle('hidden', p.dataset.panel !== tabId);
-  });
+  document.querySelectorAll('#tabContent .tab-panel').forEach(p=>{ p.classList.toggle('hidden', p.dataset.panel !== tabId); });
   renderModuleBar();
 
   if(tabId === 'readiness') renderReadiness();
@@ -1556,19 +1732,12 @@ function activateTab(tabId){
   else if(tabId === 'claims') renderClaimsBody();
   else if(tabId === 'leave') renderLeaveBody();
   else if(tabId === 'attendance') renderAttendanceBody();
-  else if(tabId === 'finance'){
-    const badge = $('finRoleBadge');
-    if(badge) badge.textContent = state.role === 'ceo' ? 'Executive view' : 'Accountant view';
-    renderFinanceBlock();
-  }
+  else if(tabId === 'finance'){ const badge = $('finRoleBadge'); if(badge) badge.textContent = state.role === 'ceo' ? 'Executive view' : 'Accountant view'; renderFinanceBlock(); }
   else if(tabId === 'projects') renderProjectsBody();
   else if(tabId === 'reviews') renderReviewsBody();
   else if(tabId === 'access') renderAccessBody();
 }
 
-/* ============================================================
-   CONTEXT BAR
-   ============================================================ */
 function renderContextBar(){
   const el = $('contextBar');
   if(!el) return;
@@ -1638,9 +1807,6 @@ function onStaffChange(){
   toast(`Acting as ${staff.name} — ${staff.role}`);
 }
 
-/* ============================================================
-   READINESS
-   ============================================================ */
 function renderReadiness(){
   const scores = { digital:88, track:92, esg:85, workforce:90 };
   const overall = Math.round((scores.digital + scores.track + scores.esg + scores.workforce) / 4);
@@ -1683,9 +1849,6 @@ function renderReadiness(){
     ${gaps.map(g=>`<div class="gap-item"><div class="gi-ico ${g.type}">${g.type==='done'?'✓':g.type==='todo'?'!':'→'}</div><div><b>${g.t}</b><span>${g.s}</span></div></div>`).join('')}`;
 }
 
-/* ============================================================
-   GANTT
-   ============================================================ */
 function renderGantt(){
   const months = $('ganttMonths');
   if(!months) return;
@@ -1755,9 +1918,6 @@ function renderProjectDetail(){
   </div>`;
 }
 
-/* ============================================================
-   SITE REPORTS
-   ============================================================ */
 function renderReportFormOptions(){
   const staff = actingStaff();
   const sel = $('rProject');
@@ -1845,24 +2005,19 @@ function submitReport(e){
   document.querySelectorAll('#checkList .check input').forEach(cb=>{ checks.push({l:cb.dataset.c, ok:cb.checked}); });
   const photos = Array.from($('photoStrip').querySelectorAll('.photo-tile')).map(t=>t.textContent.trim());
   const newId = 'SR-' + String(143 + REPORTS.length - 4).padStart(4,'0');
-  REPORTS.unshift({ id:newId.replace('SR-','0'), projectId, date:$('rDate').value||DEMO_TODAY, by:staff.name, supervisor:`${staff.name} (${staff.role})`, weather:$('rWeather').value, notes, checks, photos, fresh:true });
+  const report = { id:newId.replace('SR-','0'), projectId, date:$('rDate').value||DEMO_TODAY, by:staff.name, supervisor:`${staff.name} (${staff.role})`, weather:$('rWeather').value, notes, checks, photos, fresh:true, progress:autoProgress(project) };
+
   $('rNotes').value = '';
   $('photoStrip').innerHTML = '<button type="button" class="photo-add" onclick="addPhoto()">＋</button>';
   state.photoCount = 0;
+
+  if(!navigator.onLine){ queueAction('report', report, `Site report for ${project.code}`); return; }
+
+  REPORTS.unshift(report);
   renderFeed(); renderGantt(); renderReportFormOptions();
   toast(`✅ Report #${newId} submitted — ${project.code} auto-progress recalculated to ${autoProgress(project)}%`);
 }
 
-function scrollToReport(){
-  const el = $('reportSection');
-  if(!el) return;
-  el.scrollIntoView({behavior:'smooth', block:'start'});
-  setTimeout(()=>{ if($('rNotes') && !$('reportFormWrap').classList.contains('hidden')) $('rNotes').focus(); }, 500);
-}
-
-/* ============================================================
-   FLOW HELPERS
-   ============================================================ */
 function claimFlow(c){
   const steps = c.timeline.map(t=>`<span class="flow-step ${t.tone||'done'}"><small>${t.label}</small>${fmtDateShort(t.date)}</span>`).join('<span class="flow-arrow">→</span>');
   let tail = '';
@@ -1881,9 +2036,6 @@ function leaveFlow(l){
 const CLAIM_STATUS = { Submitted:['warn','Awaiting approval'], Approved:['ok','Approved — awaiting payment'], Paid:['ok','Paid'], Rejected:['bad','Rejected'] };
 const LEAVE_STATUS = { Submitted:['warn','Awaiting approval'], Approved:['ok','Approved — awaiting HR'], Processed:['ok','Processed / Recorded'], Rejected:['bad','Rejected'] };
 
-/* ============================================================
-   CLAIM / LEAVE CARDS
-   ============================================================ */
 function claimCardHTML(c, actor){
   const staff = staffById(c.staffId);
   const [cls,label] = CLAIM_STATUS[c.status] || ['ghost', c.status];
@@ -1924,9 +2076,6 @@ function leaveCardHTML(l, actor){
   </div>`;
 }
 
-/* ============================================================
-   SCHEDULE BODY
-   ============================================================ */
 function renderScheduleBody(){
   const el = $('scheduleBody');
   if(!el) return;
@@ -1945,9 +2094,6 @@ function renderScheduleBody(){
   </div>`;
 }
 
-/* ============================================================
-   CLAIMS BODY
-   ============================================================ */
 function renderClaimsBody(){
   const el = $('claimsBody');
   if(!el) return;
@@ -1958,7 +2104,7 @@ function renderClaimsBody(){
   let html = `<div class="card">
     <div class="card-head">
       <h2><span class="ico">🧾</span> Submit a Claim</h2>
-      <span class="muted">Any staff can submit · own claims only</span>
+      <span class="muted">Any staff can submit · own claims only${navigator.onLine ? '' : ' · offline — will save locally'}</span>
     </div>
     <form onsubmit="submitClaim(event)">
       <div class="field-row">
@@ -2001,9 +2147,6 @@ function renderClaimsBody(){
   el.innerHTML = html;
 }
 
-/* ============================================================
-   LEAVE BODY
-   ============================================================ */
 function leaveTypeClass(type){ if(/medical/i.test(type)) return 'medical'; if(/emergency/i.test(type)) return 'emergency'; return 'annual'; }
 
 function teamCalendarGridHTML(){
@@ -2046,7 +2189,7 @@ function renderLeaveBody(){
   </div>`;
 
   html += `<div class="card">
-    <div class="card-head"><h2><span class="ico">✍️</span> Apply for Leave</h2></div>
+    <div class="card-head"><h2><span class="ico">✍️</span> Apply for Leave</h2><span class="muted">${navigator.onLine ? '' : 'Offline — will save locally'}</span></div>
     <form onsubmit="submitLeave(event)">
       <div class="field-row">
         <div class="field"><label for="lvType">Leave Type</label>
@@ -2085,9 +2228,6 @@ function renderLeaveBody(){
   el.innerHTML = html;
 }
 
-/* ============================================================
-   ATTENDANCE BODY
-   ============================================================ */
 function siteForStaff(staff){
   if(!staff.projects.length) return 'Head Office — Johor Bahru';
   const map = { p1:'JB Industrial Park — Phase 2', p2:'JS-SEZ Data Centre (Nusajaya)', p3:'Sedenak Tech Park Access Road', p4:'Pasir Gudang Warehouse Retrofit', p5:'Kulai Sub-Station Civil Works' };
@@ -2121,7 +2261,7 @@ function renderAttendanceBody(){
   let html = `<div class="card">
     <div class="card-head">
       <h2><span class="ico">🕐</span> My Attendance — ${fmtDate(DEMO_TODAY)}</h2>
-      <span class="badge ghost">Face ID + GPS verified</span>
+      <span class="badge ghost">Face ID + GPS verified${navigator.onLine ? '' : ' · offline mode'}</span>
     </div>
     <div class="mini-card" style="margin-bottom:0">
       <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
@@ -2155,9 +2295,6 @@ function renderAttendanceBody(){
   el.innerHTML = html;
 }
 
-/* ============================================================
-   CLAIM / LEAVE ACTIONS
-   ============================================================ */
 function nextClaimId(){ const nums = CLAIMS.map(c=>parseInt(c.id.replace('C-',''),10)).filter(n=>!isNaN(n)); return 'C-' + (Math.max(...nums, 1049) + 1); }
 function nextLeaveId(){ const nums = LEAVES.map(l=>parseInt(l.id.replace('L-',''),10)).filter(n=>!isNaN(n)); return 'L-' + (Math.max(...nums, 306) + 1); }
 
@@ -2171,7 +2308,10 @@ function submitClaim(e){
   const fileInput = $('clReceipt');
   const receipt = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'receipt_sample.pdf';
   const id = nextClaimId();
-  CLAIMS.unshift({ id, staffId:staff.id, date:$('clDate').value, amount, category:$('clCat').value, desc, receipt, status:'Submitted', timeline:[{label:'Submitted', date:$('clDate').value, tone:'done'}] });
+  const claim = { id, staffId:staff.id, date:$('clDate').value, amount, category:$('clCat').value, desc, receipt, status:'Submitted', timeline:[{label:'Submitted', date:$('clDate').value, tone:'done'}] };
+
+  if(!navigator.onLine){ queueAction('claim', claim, `Claim ${id} (${rm2(amount)})`); return; }
+  CLAIMS.unshift(claim);
   renderClaimsBody();
   renderModuleBar();
   toast(`📎 Claim ${id} submitted — awaiting HOD / CEO approval`);
@@ -2194,7 +2334,10 @@ function submitLeave(e){
   if(!from || !to){ toast('⚠️ Select leave dates'); return; }
   if(to < from){ toast('⚠️ End date cannot be before start date'); return; }
   const id = nextLeaveId();
-  LEAVES.unshift({ id, staffId:staff.id, type:$('lvType').value, from, to, days:parseInt($('lvDays').value,10)||1, reason:$('lvReason').value.trim()||'—', status:'Submitted', timeline:[{label:'Submitted', date:DEMO_TODAY, tone:'done'}] });
+  const leave = { id, staffId:staff.id, type:$('lvType').value, from, to, days:parseInt($('lvDays').value,10)||1, reason:$('lvReason').value.trim()||'—', status:'Submitted', timeline:[{label:'Submitted', date:DEMO_TODAY, tone:'done'}] };
+
+  if(!navigator.onLine){ queueAction('leave', leave, `Leave ${id} (${$('lvType').value})`); return; }
+  LEAVES.unshift(leave);
   renderLeaveBody();
   renderModuleBar();
   toast(`📅 Leave ${id} submitted — awaiting HOD / CEO approval`);
@@ -2224,9 +2367,6 @@ function refreshAfterChange(){
   renderModuleBar();
 }
 
-/* ============================================================
-   FACE SCAN
-   ============================================================ */
 function openFaceScan(mode){
   state.scanMode = mode;
   const staff = actingStaff();
@@ -2268,13 +2408,18 @@ function confirmCheck(mode){
   const staff = actingStaff();
   const site = siteForStaff(staff);
   const t = nowTime();
+
   if(mode === 'in'){
-    ATTENDANCE_LOG.unshift({ id:'A-' + (902 + ATTENDANCE_LOG.length), staffId:staff.id, date:DEMO_TODAY, site, inT:t, outT:'—', face:'verified', loc:'1.4265° N, 103.6280° E · within 45 m geofence' });
+    const entry = { id:'A-' + (902 + ATTENDANCE_LOG.length + Math.floor(Math.random()*900)), staffId:staff.id, date:DEMO_TODAY, site, inT:t, outT:'—', face:'verified', loc:'1.4265° N, 103.6280° E · within 45 m geofence' };
+    if(!navigator.onLine){ queueAction('attendance', { mode:'in', entry }, `Check-in at ${site}`); closeModal(); return; }
+    ATTENDANCE_LOG.unshift(entry);
     toast(`✅ Check-in recorded ${t} · Face ID + GPS verified`);
   } else {
+    if(!navigator.onLine){ queueAction('attendance', { mode:'out', staffId:staff.id, outT:t, site }, `Check-out at ${site}`); closeModal(); return; }
     const open = ATTENDANCE_LOG.find(a=> a.staffId === staff.id && a.date === DEMO_TODAY && a.outT === '—');
-    if(open){ open.outT = t; toast(`✅ Check-out recorded ${t} · Face ID + GPS verified`); }
-    else toast('⚠️ No open check-in found for today');
+    if(!open){ toast('⚠️ No open check-in found for today'); closeModal(); return; }
+    open.outT = t;
+    toast(`✅ Check-out recorded ${t} · Face ID + GPS verified`);
   }
   closeModal();
   if(state.activeTab === 'attendance') renderAttendanceBody();
@@ -2305,9 +2450,6 @@ function openAttProof(id){
   $('modalBackdrop').classList.add('open');
 }
 
-/* ============================================================
-   FINANCE
-   ============================================================ */
 function renderFinanceBlock(){
   if(!$('finKpis')) return;
   const inTotal = LEDGER.filter(l=>l.type === 'in').reduce((s,l)=>s + l.amount, 0);
@@ -2390,9 +2532,6 @@ function ledgerTableHTML(){
 function filterLedgerByCat(cat){ state.ledgerFilter = (state.ledgerFilter === cat) ? 'all' : cat; renderFinanceBlock(); }
 function setLedgerFilter(v){ state.ledgerFilter = v; renderFinanceBlock(); }
 
-/* ============================================================
-   ACCOUNTANT — PAYMENT MODAL
-   ============================================================ */
 function openPayment(id){
   const c = CLAIMS.find(x=>x.id === id);
   if(!c) return;
@@ -2426,9 +2565,6 @@ function confirmPayment(id){
   toast(`✅ ${c.id} marked as Paid · proof ${proof} uploaded`);
 }
 
-/* ============================================================
-   PROJECTS TAB (HOD / CEO)
-   ============================================================ */
 function renderStaffPicker(){
   const el = $('npStaffPicker');
   if(!el) return;
@@ -2653,11 +2789,8 @@ function ceoApproveProject(id){
   renderModuleBar();
   renderNotifCount();
 
-  if(pr.assignedStaff.includes(state.staffId)){
-    toast(`🎉 ${pr.code} approved — you've been assigned!`);
-  } else {
-    toast(`✅ ${pr.code} approved — ${pr.assignedStaff.length} staff notified`);
-  }
+  if(pr.assignedStaff.includes(state.staffId)){ toast(`🎉 ${pr.code} approved — you've been assigned!`); }
+  else { toast(`✅ ${pr.code} approved — ${pr.assignedStaff.length} staff notified`); }
 }
 
 function ceoRejectProject(id){
@@ -2670,9 +2803,6 @@ function ceoRejectProject(id){
   toast(`✕ ${pr.code} rejected by CEO`);
 }
 
-/* ============================================================
-   REVIEWS TAB (TechEng)
-   ============================================================ */
 function renderReviewsBody(){
   const el = $('reviewsBody');
   if(!el) return;
@@ -2702,9 +2832,6 @@ function renderReviewsBody(){
     </div>`;
 }
 
-/* ============================================================
-   ACCESS CONTROL TAB (TechEng)
-   ============================================================ */
 function renderAccessBody(){
   const el = $('accessBody');
   if(!el) return;
@@ -2721,7 +2848,6 @@ function renderAccessBody(){
           <p>This access-control module is being co-developed with the WorkTier System Developer team. The controls below preview upcoming functionality — toggles are non-functional in this demo and will activate after the next release.</p>
         </div>
       </div>
-
       <div class="card-head" style="margin:22px 0 12px">
         <h2 style="font-size:13.8px"><span class="ico">👥</span> Staff Access Assignment</h2>
         <span class="muted">Assign what each staff member can access · coming in next release</span>
@@ -2743,7 +2869,6 @@ function renderAccessBody(){
           }).join('')}</tbody>
         </table>
       </div>
-
       <div class="card-head" style="margin:22px 0 12px">
         <h2 style="font-size:13.8px"><span class="ico">🔐</span> Role Permissions Matrix</h2>
         <span class="muted">Preview of upcoming role capability controls</span>
@@ -2775,7 +2900,6 @@ function renderAccessBody(){
         </table>
       </div>
       <div class="muted" style="font-size:11px;margin-top:8px">✔ = full access &nbsp;·&nbsp; ◐ = partial / preview &nbsp;·&nbsp; — = no access</div>
-
       <div class="two-col" style="margin-top:22px">
         <div>
           <div class="card-head" style="margin:0 0 12px"><h2 style="font-size:13.8px"><span class="ico">🤝</span> Developer Coordination &amp; Training Notes</h2></div>
@@ -2801,11 +2925,8 @@ function renderAccessBody(){
     </div>`;
 }
 
-/* ============================================================
-   ADMIN
-   ============================================================ */
 const SMES = [
-  { id:'sme1', name:'Syarikat Kejuruteraan Saujana Sdn Bhd', industry:'Engineering', zone:'JS-SEZ (Johor)', state:'Johor', tier:3, profile:94, lastUpdate:'2 hours ago', jsez:true, nationwide:true, employees:120, founded:2009, scores:{digital:88,track:92,esg:85,workforce:90}, flags:[], summary:'Civil & structural engineering contractor specialising in industrial park infrastructure and data-centre fit-out across Johor and the Klang Valley. G7 CIDB registered.', pastProjects:['JB Industrial Park Phase 1 — RM 8.4M (2023)','Kulai Sub-Station Civil Works — RM 2.4M (2024)','Senai Logistic Hub Earthworks — RM 5.1M (2022)'], currentProjects:['JS-SEZ Data Centre Fit-Out, Nusajaya — 72%','Sedenak Tech Park Access Road — 28%'], gaps:[{type:'done',t:'Digital Readiness ≥ 80 achieved',s:'Site logs, Gantt & attendance fully digitalised'},{type:'done',t:'Project Track Record ≥ 85 achieved',s:'5 verified projects with client sign-off'},{type:'opt',t:'Maintain ESG reporting cadence',s:'Monthly carbon + waste log to stay in Tier 3'}] },
+  { id:'sme1', name:'DualCore Engineering Sdn Bhd', industry:'Engineering', zone:'JS-SEZ (Johor)', state:'Johor', tier:3, profile:94, lastUpdate:'2 hours ago', jsez:true, nationwide:true, employees:120, founded:2009, scores:{digital:88,track:92,esg:85,workforce:90}, flags:[], summary:'Civil & structural engineering contractor specialising in industrial park infrastructure and data-centre fit-out across Johor and the Klang Valley. G7 CIDB registered.', pastProjects:['JB Industrial Park Phase 1 — RM 8.4M (2023)','Kulai Sub-Station Civil Works — RM 2.4M (2024)','Senai Logistic Hub Earthworks — RM 5.1M (2022)'], currentProjects:['JS-SEZ Data Centre Fit-Out, Nusajaya — 72%','Sedenak Tech Park Access Road — 28%'], gaps:[{type:'done',t:'Digital Readiness ≥ 80 achieved',s:'Site logs, Gantt & attendance fully digitalised'},{type:'done',t:'Project Track Record ≥ 85 achieved',s:'5 verified projects with client sign-off'},{type:'opt',t:'Maintain ESG reporting cadence',s:'Monthly carbon + waste log to stay in Tier 3'}] },
   { id:'sme2', name:'Maju Logistik Nusantara Sdn Bhd', industry:'Logistics', zone:'JS-SEZ (Johor)', state:'Johor', tier:2, profile:78, lastUpdate:'1 day ago', jsez:true, nationwide:false, employees:64, founded:2014, scores:{digital:72,track:80,esg:68,workforce:84}, flags:['incomplete'], summary:'Regional freight forwarding and warehousing operator serving Port of Tanjung Pelepas and Senai Airport cargo corridor.', pastProjects:['PTP–Senai bonded trucking contract (2023)','Cold-chain warehouse fit-out, Kulai (2022)'], currentProjects:['JS-SEZ cross-border drayage pilot — 55%'], gaps:[{type:'todo',t:'ESG & Compliance score below 80',s:'ISO 14001 certification not uploaded'},{type:'todo',t:'Missing 2 of 4 quarterly site reports',s:'Submit Q1 & Q2 operational logs'}] },
   { id:'sme3', name:'Teras Bina Construction Sdn Bhd', industry:'Construction', zone:'Central (Klang Valley)', state:'Selangor', tier:3, profile:88, lastUpdate:'5 hours ago', jsez:false, nationwide:true, employees:210, founded:2005, scores:{digital:85,track:90,esg:82,workforce:86}, flags:[], summary:'Main contractor for mid-rise commercial and residential developments in the Klang Valley. ISO 9001 & 45001 certified.', pastProjects:['Shah Alam Corporate Tower — RM 62M (2023)','Puchong Residency Phase 3 — RM 41M (2022)'], currentProjects:['Cyberjaya Mixed-Use Block C — 64%','Klang Logistics Park — 31%'], gaps:[{type:'done',t:'All Tier 3 core criteria met',s:'Digital, Track, ESG, Workforce ≥ 80'}] },
   { id:'sme4', name:'Kilang Prestij Manufacturing Sdn Bhd', industry:'Manufacturing', zone:'Northern (Penang)', state:'Penang', tier:2, profile:71, lastUpdate:'3 days ago', jsez:false, nationwide:false, employees:88, founded:2016, scores:{digital:66,track:74,esg:62,workforce:78}, flags:['incomplete','overdue'], summary:'Precision metal stamping and CNC components supplier for the E&E and medical-device clusters in Penang.', pastProjects:['Bayan Lepas E&E tier-2 supply contract (2023)','Medical enclosure tooling — RM 3.9M (2022)'], currentProjects:['Batu Kawan automation line upgrade — 44%'], gaps:[{type:'todo',t:'ESG & Compliance at 62 / 80',s:'No waste-disposal manifest uploaded'},{type:'todo',t:'Overdue daily site report (5 days)',s:'Submit pending logs to restore score'}] },
@@ -2900,9 +3021,6 @@ function verifyProfile(id){
   renderAdminTable(); closeDrawer();
 }
 
-/* ============================================================
-   CLIENT
-   ============================================================ */
 function renderClientGrid(){
   const tierF = $('fTier')?.value || 'all';
   const indF = $('fIndustry')?.value || 'all';
@@ -2960,9 +3078,6 @@ function connect(id, btn){
 function quickView(id){ toast('👁 Opening verified profile summary'); setTimeout(()=>openDrawer(id), 250); }
 function resetClientFilters(){ $('fTier').value='all'; $('fIndustry').value='all'; $('fZone').value='all'; $('fStatus').value='all'; renderClientGrid(); toast('↺ Filters reset'); }
 
-/* ============================================================
-   TIER CRITERIA MODAL
-   ============================================================ */
 function openCriteria(){
   $('modalTitle').textContent = 'WorkTier Readiness Tier Criteria';
   $('modalBody').innerHTML = `
@@ -2984,12 +3099,17 @@ document.addEventListener('keydown', e=>{
   if(e.key === 'Escape'){ closeModal(); closeDrawer(); const np = $('notifPanel'); if(np) np.classList.remove('open'); }
 });
 
-/* ============================================================
-   BOOT
-   ============================================================ */
 function boot(){
   renderAdminTable();
   renderClientGrid();
+  renderPwaSlot();
+  renderLoginPwaSlot();
+  setupInstallPrompt();
+  setupOnlineOffline();
+  registerServiceWorker();
+  if(navigator.onLine && getQueue().length > 0){
+    setTimeout(()=>{ toast('🔄 Pending offline items detected — tap Sync to upload'); }, 1200);
+  }
 }
 boot();
 </script>
